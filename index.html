@@ -90,6 +90,33 @@ button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .hold small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
 .st .v u.na{font-size:15px;color:var(--mute)}
 .unitsrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.alert{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 10px 12px 14px;border-radius:16px;z-index:60;box-shadow:0 10px 28px rgba(0,0,0,.28);animation:drop .35s cubic-bezier(.2,.9,.3,1.2)}
+.alert[hidden]{display:none}
+.alert.lv-bad{background:var(--red);color:#fff}
+.alert.lv-watch{background:#f5a524;color:#1d1300}
+.alert i{width:30px;height:30px;border-radius:50%;border:2.5px solid currentColor;display:grid;place-items:center;font:700 18px/1 Barlow,sans-serif;font-style:normal}
+.alert i::before{content:"!"}
+.alert b{display:block;font-size:17px;line-height:1.25}
+.alert span{display:block;font-size:14px;line-height:1.35}
+.alert button{min-height:40px;padding:0 12px;background:color-mix(in srgb,currentColor 16%,transparent);border-color:transparent;color:inherit}
+@keyframes drop{from{transform:translate(-50%,-140%)}}
+@media(prefers-reduced-motion:reduce){.alert{animation:none}}
+.alog{margin-top:18px}
+.alog h3{margin:0 0 8px;font:600 20px/1.2 "Barlow Condensed",sans-serif}
+.alog h3 small{font:600 14px Barlow,sans-serif;color:var(--red);margin-left:8px}
+.alog ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.alog li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--line) 40%,transparent)}
+.alog li.none{display:block;color:var(--mute);font-size:15px}
+.alog time{font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;padding-top:2px}
+.alog b{display:block}
+.alog li.lv-bad b{color:var(--red)}
+.alog li.lv-watch b{color:var(--warn)}
+.alog span,.alog small{display:block;font-size:14px;line-height:1.4}
+.alog small{color:var(--mute);margin-top:2px}
+#alsnd[aria-pressed=true],#alsay[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.rt{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.rt th,.rt td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rt th{color:var(--mute);font-weight:600}
 .build{margin-top:16px}
 .build h3{font:700 22px/1.2 "Barlow Condensed",sans-serif;margin:18px 0 6px}
 .wire{overflow-x:auto;margin:8px -4px 0;padding:0 4px}
@@ -244,6 +271,7 @@ body{padding-bottom:84px}
   <div>
     <ul class="cks" id="cks"></ul>
     <details class="normal" id="normal"><summary id="nsum"></summary><ul class="cks" id="cksok"></ul></details>
+    <div class="alog"><h3>Out-of-place alerts<small id="alcount"></small></h3><ul id="alog"></ul></div>
   </div>
 </section>
 <div class="low">
@@ -293,6 +321,13 @@ body{padding-bottom:84px}
     <h2>Units</h2>
     <div class="unitsrow"><button id="units">°F · mph</button><span class="sub">Tap to switch to metric.</span></div>
 </section>
+  <section class="card">
+    <h2>Alerts</h2>
+    <p class="sub">While you're connected, every reading is compared with what's normal for your truck at that moment: idling, warming up or cruising. If one stays out of place for a few seconds, a banner drops down, the phone beeps, and the alert is saved under Health.</p>
+    <div class="row"><button id="alsnd" aria-pressed="true">Sound</button><button id="alsay" aria-pressed="false">Say it out loud</button><button id="altest">Test alert</button></div>
+    <p class="note">Bluefy has to be open on screen to alert you. The beep follows the ringer switch, so leave the ringer on. iPhone only allows sound after you've tapped the screen once since opening the app.</p>
+    <details><summary>Everything it watches</summary><div class="scroll"><table class="rt"><thead><tr><th>Alert</th><th>Part</th><th>Normal</th></tr></thead><tbody id="alrules"></tbody></table></div></details>
+  </section>
 </div>
 <section class="card build" id="build">
   <h2>Build the lock module</h2>
@@ -366,6 +401,7 @@ body{padding-bottom:84px}
 </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="alert" id="alert" role="alert" hidden><i aria-hidden="true"></i><div><b id="alt"></b><span id="ald"></span></div><button id="algo">See</button><button id="alx" aria-label="Dismiss">✕</button></div>
 <nav class="tabs" aria-label="Sections"><a href="#truck" data-tab="truck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15V9l3-4h9l4 4h2v6h-2M7 15h8" /><circle cx="6" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg><span>Truck</span></a><a href="#health" data-tab="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M8 11h2l1-2 2 4 1-2h2"/></svg><span>Health</span><b class=badge id=badge></b></a><a href="#doors" data-tab="doors"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Doors</span></a><a href="#records" data-tab="records"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><span>Records</span><b class="recdot" id="recdot"></b></a><a href="#setup" data-tab="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><span>Set up</span></a></nav>
 
 <script>/**
@@ -1498,7 +1534,7 @@ function tween(el,k,to){const vEl=el.querySelector('.v');
 function paint(){for(const k of Z.find(z=>z.id===zone).stats){const el=$('s-'+k);if(!el)continue;const s=S[k];
  if(v[k]===undefined){if(live){const na=L.unsup.has(k);el.querySelector('.v').innerHTML=na?'<u class="na">not reported by this truck</u>':'–';disp[k]=undefined;const i=el.querySelector('.bar i');if(i)i.style.width='0'}continue}
  tween(el,k,v[k]);
- const bad=typeof v[k]==='number'&&((s.hi!==undefined&&v[k]>s.hi)||(s.lo!==undefined&&v[k]<s.lo));el.classList.toggle('bad',bad);
+ const bad=typeof v[k]==='number'&&((s.hi!==undefined&&v[k]>s.hi)||(s.lo!==undefined&&v[k]<s.lo));el.classList.toggle('bad',bad||[...AL.on.values()].some(a=>a.k===k));
  const i=el.querySelector('.bar i');if(i)i.style.width=Math.max(0,Math.min(100,(v[k]-s.mn)/(s.mx-s.mn)*100))+'%'}}
 // sample drive: idle, pull away, cruise, slow, repeat
 function frame(t,o={}){const c=t%60,w=Math.min(1,t/90),L1=o.l1??4.2,L2=o.l2??9.8,SB=o.sb??1.8,MK=o.mk??1;
@@ -1584,7 +1620,7 @@ const FIX={"lean_both": {"difficulty": "Easy to moderate DIY", "causes": ["Vacuu
 const openFix=new Set();document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k){d.open?openFix.add(d.dataset.k):openFix.delete(d.dataset.k)}},true);
 const hist={};let trip={s:1260,idle:250,gal:.93,mi:14.6};
 function record(){for(const k in v)if(typeof v[k]==='number'){(hist[k]=hist[k]||[]).push(v[k]);if(hist[k].length>60)hist[k].shift()}
- trip.s++;if(!(v.spd>=1))trip.idle++;trip.gal+=(v.maf||0)*0.0874/3600;trip.mi+=(v.spd||0)/1.609/3600}
+ trip.s++;if(!(v.spd>=1))trip.idle++;trip.gal+=(v.maf||0)*0.0874/3600;trip.mi+=(v.spd||0)/1.609/3600;watch()}
 const avg=(k,n=30)=>{const a=(hist[k]||[]).slice(-n);return a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN};
 const T=x=>fmt('ect',x).join(''),pc=x=>(x>0?'+':'')+x.toFixed(1)+'%';
 function checks(){const r=[],add=(z,lv,t,d,f)=>r.push({z,lv,t,d,f}),warm=avg('ect',5)>=80,running=v.rpm>400;
@@ -1618,6 +1654,7 @@ function checks(){const r=[],add=(z,lv,t,d,f)=>r.push({z,lv,t,d,f}),warm=avg('ec
  if(trip.mi>2){if(mpg<12)add('fuel','watch','Fuel economy below normal',`${mpg.toFixed(1)} mpg this trip. A 2006 Explorer is rated about 13 city and 19 highway. Check tire pressure and the air filter.`,'mpg_low');
   else add('fuel','ok','Fuel economy normal',`${mpg.toFixed(1)} mpg this trip, against a rating of about 13 city and 19 highway.`)}
  if(trip.s>300&&ip>25)add('fuel','watch','Lots of idling',`${Math.round(ip)}% of this trip was spent idling, which burns about half a gallon an hour.`,'idling');
+ for(const a of AL.on.values())if(a.z!=='test'&&!r.some(c=>c.z===a.z&&c.f&&c.f===a.f&&RANK[c.lv]>=RANK[a.lv]))add(a.z,a.lv,a.t,a.d,a.f);
  return r}
 const setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 const RANK={bad:3,watch:2,wait:1,ok:0},LBL={doors:'Doors',engine:'Engine',dash:'Dash',elec:'Battery',fuel:'Fuel',trans:'Transmission',exh:'Emissions'};
@@ -1646,6 +1683,103 @@ function health(){const r=checks().sort((a,b)=>RANK[b.lv]-RANK[a.lv]);lastR=r;co
  sync($('cks'),r.filter(c=>c.lv!=='ok'),1,'h');sync($('cksok'),ok,1,'o');$('nsum').textContent=`${ok.length} checks normal`;
  const zf=$('zf');if(zf){let ul=zf.firstElementChild;if(!ul||ul.dataset.z!==zone){zf.innerHTML=`<ul class="cks" data-z="${zone}"></ul>`;ul=zf.firstElementChild}sync(ul,r.filter(c=>c.z===zone&&RANK[c.lv]>=2),0,'z')}
  document.querySelectorAll('.hs').forEach(h=>{const w=r.filter(c=>c.z===h.dataset.z).reduce((m,c)=>Math.max(m,RANK[c.lv]),0);h.classList.toggle('watch',w===2);h.classList.toggle('bad',w===3)})}
+// ---- out-of-place alerts: watch every reading against what's normal for this truck right now ----
+Object.assign(FIX,{
+ idle_bad:{difficulty:'Easy to moderate DIY',causes:['Vacuum leak (PCV hose, brake booster hose, intake gasket)','Dirty throttle body: your 2006 has an electronic throttle that sets the idle itself','Idle not relearned after the battery was disconnected','A misfire making the idle shake (plugs, wires, coil pack)'],
+  steps:['Read codes first: a lean code (P0171/P0174) points to a vacuum leak, P0300–P0306 to a misfire.','Key off, open the throttle plate by hand and wipe the black ring off with throttle body cleaner on a rag. Don’t spray into it with the key on.','Listen around the intake at idle for a hiss; squeeze the PCV and brake booster hoses for cracks.','Relearn the idle: start the engine with A/C off and let it idle 2 minutes without touching the pedal, then drive normally.'],
+  parts:[['Throttle body cleaner','$6–10'],['PCV valve and hose','$10–30'],['Spark plugs, set of 6','$30–60']],safety:'Keep fingers out of the throttle body unless the key is off.'},
+ slip:{difficulty:'Check fluid yourself, then a shop',causes:['Low, old or burnt transmission fluid','Worn intermediate or overdrive servo: a well-known 5R55S problem that makes it slip or flare between gears','Sticking solenoid body','Torque converter slipping'],
+  steps:['Drive gently until it’s checked; slipping wears the clutches fast.','Check the fluid warm, engine running, in Park on level ground. It should be red and not smell burnt. Your 5R55S uses Mercon V.','Note which shift it happens on (1–2, 2–3, 3–4, 4–5). The app shows the estimated gear on the Transmission page.','Read codes: P0732–P0735 (gear ratio) and P0741 (converter clutch) back this up.','A flare between 2nd and 3rd, or 3rd and 4th, usually means the servo; a transmission shop can replace it without pulling the transmission.'],
+  parts:[['Mercon V fluid, per quart','$6–10'],['Servo rebuild at a shop','$300–600'],['Solenoid body','$250–450']],safety:'If it slips badly under load, don’t tow or climb steep hills until fixed.'},
+ knock:{difficulty:'Easy first steps',causes:['Low-quality or low-octane fuel','Engine running hot','Carbon build-up in the cylinders','Lean mixture (see Fuel)','Faulty knock sensor'],
+  steps:['Listen for a light pinging or rattling when you accelerate uphill. That’s knock, and the computer pulls timing to stop it.','Fill up at a different station; try one tank of 89 octane and see if the warning stops.','Check that the coolant temperature and the fuel trims are normal in this app.','A fuel system cleaner in a full tank helps with carbon.','If there’s no pinging and it keeps happening, read codes: P0325 or P0330 means a knock sensor problem.'],
+  parts:[['Fuel system cleaner','$10–15'],['Knock sensor','$30–70']],safety:''},
+ glitch:{difficulty:'Easy',causes:['OBD2 adapter loose in the port','Weak signal between phone and adapter','Loose connector on a sensor','A failing sensor sending bad signals'],
+  steps:['Push the adapter firmly into the port under the dash; some wiggle loose.','Keep the phone in the cab, not in a back pocket outside it.','Watch the truck’s own gauges: if the dash needle also jumps, the truck’s sensor or its wiring is at fault; if only the app jumps, it’s the adapter.','If it keeps happening with one reading, check that sensor’s plug for corrosion.'],
+  parts:[],safety:''},
+ sensor:{difficulty:'Easy check',causes:['Sensor unplugged or connector corroded','Broken wire to the sensor','Failed sensor'],
+  steps:['A reading of exactly −40 °F/°C means the computer sees an open circuit: the sensor is unplugged or a wire is broken.','Find the sensor (coolant: near the thermostat housing; intake air: in the air box or intake tube), unplug it, check for green corrosion, and plug it back in firmly.','Read codes: P0117/P0118 for coolant, P0112/P0113 for intake air confirm it.'],
+  parts:[['Coolant temp sensor','$15–35'],['Intake air temp sensor','$15–30']],safety:'Only open the cooling system with the engine cold.'}});
+const AOK='explorer-alerts';let AO={snd:true,say:false};try{Object.assign(AO,JSON.parse(localStorage.getItem(AOK)||'{}'))}catch(e){}
+const F=(k,x)=>fmt(k,x).join(' ').replace(' °','°').trim(),num=x=>typeof x==='number'&&!isNaN(x);
+const last=(k,n)=>(hist[k]||[]).slice(-n),sdev=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+const ratio=()=>{const mph=v.spd/1.609;return mph>3?v.rpm/(mph*684/60*3.55):0};
+// k: reading the alert is about · hold: seconds it must last before alerting · n: what normal looks like
+const RULES=[
+ {id:'rev',z:'engine',k:'rpm',lv:'bad',hold:2,t:'Engine speed very high',n:'Under 5,200 rpm',
+  c:()=>v.rpm>5200&&`${F('rpm',v.rpm)}. Ease off; this engine’s limit is about 5,750 rpm.`},
+ {id:'idlehi',z:'engine',k:'rpm',lv:'watch',hold:10,t:'Idle speed too high',n:'600–850 rpm idling when warm',f:'idle_bad',
+  c:c=>c.warm&&c.idle&&(v.tps??0)-Math.min(...last('tps',60),v.tps??0)<4&&v.rpm>1000&&`${F('rpm',v.rpm)} at idle with the engine warm. Normal is about 600–850 rpm. Usually a vacuum leak or a dirty throttle body.`},
+ {id:'idlelo',z:'engine',k:'rpm',lv:'watch',hold:4,t:'Idle speed too low',n:'Above 550 rpm',f:'idle_bad',
+  c:()=>v.spd<1&&v.rpm>200&&v.rpm<550&&`${F('rpm',v.rpm)} at idle. It may stall. Check for a dirty throttle body or a misfire.`},
+ {id:'surge',z:'engine',k:'rpm',lv:'watch',hold:0,t:'Idle surging up and down',n:'Steady within about ±50 rpm',f:'idle_bad',
+  c:c=>{const r=last('rpm',12);let n=0,d0=0;for(let i=1;i<r.length;i++){const d=r[i]-r[i-1];if(Math.abs(d)>60){if(d0&&Math.sign(d)!==Math.sign(d0))n++;d0=d}}return c.warm&&r.length>=12&&last('spd',12).every(x=>x<1)&&r.every(x=>x>400)&&n>=4&&`The idle keeps swinging up and down by about ${Math.round((Math.max(...r)-Math.min(...r))/2)} rpm. A vacuum leak or a misfire is the usual cause.`}},
+ {id:'slip',z:'trans',k:'rpm',lv:'watch',hold:4,t:'RPM too high for this speed',n:'RPM matches a gear for the speed',f:'slip',
+  c:()=>v.spd>24&&v.rpm>400&&(v.tps??30)<60&&ratio()>3.22*1.35&&`${F('rpm',v.rpm)} at ${F('spd',v.spd)}. That’s more than even 1st gear explains, so the transmission may be slipping.`},
+ {id:'flare',z:'trans',k:'rpm',lv:'watch',hold:0,linger:20,t:'RPM jumped without speeding up',n:'RPM only jumps when you press the pedal',f:'slip',
+  c:()=>{const r=last('rpm',2),s=last('spd',2),p=last('tps',2);return r.length===2&&v.spd>24&&r[1]-r[0]>700&&Math.abs(s[1]-s[0])<4&&(p.length<2||Math.abs(p[1]-p[0])<5)&&`RPM flared from ${F('rpm',r[0])} to ${F('rpm',r[1])} with no change in speed or pedal. On a 5R55S that’s a classic sign of a slipping shift.`}},
+ {id:'hot',z:'engine',k:'ect',lv:'bad',hold:3,t:'Engine overheating',n:'90–105 °C (195–220 °F)',f:'hot',
+  c:()=>v.ect>108&&v.ect<130&&`Coolant at ${F('ect',v.ect)}. Pull over safely and let it idle or shut it off if it keeps climbing.`},
+ {id:'warm',z:'engine',k:'ect',lv:'watch',hold:15,t:'Engine running warmer than normal',n:'90–105 °C (195–220 °F)',f:'hot',
+  c:()=>v.ect>104&&v.ect<=108&&`Coolant at ${F('ect',v.ect)}, above its usual spot. Watch it; check the coolant level and fan clutch soon.`},
+ {id:'ectbad',z:'engine',k:'ect',lv:'watch',hold:5,t:'Coolant sensor reading isn’t believable',n:'A real temperature, not −40 or off the scale',f:'sensor',
+  c:()=>num(v.ect)&&(v.ect<=-39||v.ect>=130)&&`It reads ${F('ect',v.ect)}. That usually means the sensor is unplugged or its wire is broken, not a real temperature.`},
+ {id:'iatbad',z:'engine',k:'iat',lv:'watch',hold:5,t:'Intake air sensor reading isn’t believable',n:'Near the outside temperature',f:'sensor',
+  c:()=>num(v.iat)&&v.iat<=-39&&`It reads ${F('iat',v.iat)}, which means an open circuit: check the sensor’s plug in the intake.`},
+ {id:'iathot',z:'engine',k:'iat',lv:'watch',hold:30,t:'Intake air very hot',n:'Under about 60 °C (140 °F)',
+  c:c=>v.iat>70&&c.run&&`Intake air at ${F('iat',v.iat)}. Hot air costs power and invites knock. Check that the air box lid and intake tube are in place.`},
+ {id:'vlo',z:'elec',k:'volt',lv:'bad',hold:10,t:'Battery not charging',n:'13.8–14.7 V running',f:'nocharge',
+  c:c=>c.run&&v.volt<12.8&&`${F('volt',v.volt)} with the engine running. The alternator isn’t keeping up; the truck will run down the battery.`},
+ {id:'vhi',z:'elec',k:'volt',lv:'bad',hold:5,t:'Charging voltage too high',n:'Under 15 V',f:'overcharge',
+  c:()=>v.volt>15.2&&`${F('volt',v.volt)}. The alternator’s regulator may be failing; this can boil the battery.`},
+ {id:'voff',z:'elec',k:'volt',lv:'watch',hold:10,t:'Battery low',n:'12.4–12.7 V with the engine off',f:'nocharge',
+  c:()=>num(v.volt)&&!(v.rpm>200)&&v.volt<12.0&&`${F('volt',v.volt)} with the engine off. It may not start next time.`},
+ ...[1,2].map(b=>({id:'trim'+b,z:'fuel',k:'stft'+b,lv:'watch',hold:8,t:`Bank ${b} mixture swinging hard`,n:'Short trim within ±20%',f:()=>v['stft'+b]>0?'lean_bank':'rich_bank',
+  c:c=>c.warm&&c.run&&Math.abs(v['stft'+b])>25&&`Short-term fuel trim at ${pc(v['stft'+b])} on the ${b===1?'passenger':'driver'} side. The computer is fighting a ${v['stft'+b]>0?'lean':'rich'} condition right now.`})),
+ {id:'knock',z:'engine',k:'adv',lv:'watch',hold:8,t:'Ignition timing pulled back',n:'About 15–35° at steady cruise',f:'knock',
+  c:c=>c.warm&&v.spd>60&&(v.load??0)<60&&num(v.adv)&&v.adv<4&&`Only ${F('adv',v.adv)} of advance while cruising. The computer is probably hearing knock.`},
+ {id:'loadidle',z:'engine',k:'load',lv:'watch',hold:15,t:'Engine working hard at idle',n:'About 15–35% at warm idle',
+  c:c=>c.warm&&c.idle&&v.load>50&&`${F('load',v.load)} load just idling. Check for a dragging brake, a seizing A/C compressor or alternator, or a vacuum leak.`},
+ ...[['o2a',1],['o2b',2]].map(([k,b])=>({id:k+'stuck',z:'exh',k,lv:'watch',hold:0,t:`Bank ${b} O2 sensor stuck`,n:'Swinging between 0.1 and 0.9 V',f:'o2_lazy',
+  c:c=>{const a=last(k,20);return c.warm&&c.run&&a.length>=20&&(a.every(x=>x>.75)||a.every(x=>x<.15))&&`It’s been sitting ${a[19]>.5?'high (rich)':'low (lean)'} at ${F(k,a[19])} for 20 seconds instead of switching.`}})),
+ {id:'tftw',z:'trans',k:'tft',lv:'watch',hold:10,t:'Transmission getting hot',n:'Under 105 °C (220 °F)',f:'trans',
+  c:()=>v.tft>110&&v.tft<=121&&`Fluid at ${F('tft',v.tft)}. Ease off, especially if towing.`},
+ {id:'tfth',z:'trans',k:'tft',lv:'bad',hold:3,t:'Transmission overheating',n:'Under 105 °C (220 °F)',f:'trans',
+  c:()=>v.tft>121&&`Fluid at ${F('tft',v.tft)}. Pull over and let it idle in Park to cool.`},
+ {id:'cat',z:'exh',k:'cat',lv:'bad',hold:5,t:'Catalytic converter overheating',n:'Under about 850 °C',f:'cat_hot',
+  c:()=>v.cat>870&&`${F('cat',v.cat)}. Usually a misfire. Avoid parking over dry grass.`},
+ {id:'fuel',z:'fuel',k:'fuel',lv:'watch',hold:20,t:'Fuel low',n:'Above 10%',
+  c:()=>num(v.fuel)&&v.fuel<10&&`${F('fuel',v.fuel)} left. Running the tank dry is hard on the fuel pump.`},
+ {id:'glitch',z:'dash',k:'',lv:'watch',hold:0,linger:20,t:'A reading jumped impossibly fast',n:'Readings change smoothly',f:'glitch',
+  c:()=>{for(const[k,j]of[['rpm',2500],['spd',30],['ect',15]]){const a=last(k,2);if(a.length===2&&Math.abs(a[1]-a[0])>j)return `${S[k].l} went from ${F(k,a[0])} to ${F(k,a[1])} in one second, which a truck can’t do. Usually a loose adapter or a failing sensor.`}return false}}
+];
+const AL={on:new Map(),seen:{},log:[],dis:new Set()};
+let AC=null;addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}},{passive:true,capture:true});
+function beep(lv){if(!AO.snd||!AC)return;const t0=AC.currentTime+.02,tones=lv==='bad'?[880,660,880,660]:[740,740];
+ tones.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t0+i*.2;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.35,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.17);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.18)})}
+function fire(a){beep(a.lv);if(AO.say&&window.speechSynthesis){try{speechSynthesis.speak(new SpeechSynthesisUtterance((a.lv==='bad'?'Warning. ':'')+a.t))}catch(e){}}}
+function watch(){const now=Date.now(),c={warm:avg('ect',5)>=80,run:v.rpm>400};c.idle=c.run&&v.spd<1;
+ for(const R of RULES){let d=false;try{d=R.c(c)}catch(e){}
+  const s=AL.seen[R.id]||(AL.seen[R.id]={since:0,off:0,fired:0}),a=AL.on.get(R.id);
+  if(d){s.off=0;if(!s.since)s.since=now;
+   if(a)a.d=d;else if(now-s.since>=R.hold*1000){const n={id:R.id,z:R.z,k:R.k,lv:R.lv,t:R.t,d,f:typeof R.f==='function'?R.f():R.f,at:now};
+    AL.on.set(R.id,n);AL.log.unshift({...n,end:0});if(AL.log.length>40)AL.log.pop();if(now-s.fired>60000){s.fired=now;fire(n)}}}
+  else{s.since=0;if(a){if(!s.off)s.off=now;if(now-s.off>=(R.linger||5)*1000){AL.on.delete(R.id);AL.dis.delete(R.id);s.off=0;const l=AL.log.find(x=>x.id===R.id&&!x.end);if(l)l.end=now}}}}
+ alertUI()}
+function alertUI(){const act=[...AL.on.values()].sort((x,y)=>RANK[y.lv]-RANK[x.lv]||y.at-x.at),show=act.filter(a=>!AL.dis.has(a.id)),b=$('alert');
+ if(show.length){const a=show[0];b.className='alert lv-'+a.lv;b.dataset.id=a.id;b.dataset.z=a.z;$('alt').textContent=a.t+(show.length>1?`  +${show.length-1} more`:'');$('ald').textContent=a.d;b.hidden=false}else b.hidden=true;
+ const tm=x=>new Date(x).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'}),du=ms=>{const s=Math.round(ms/1000);return s<60?s+' s':Math.floor(s/60)+' min '+(s%60)+' s'};
+ setH($('alog'),AL.log.length?AL.log.map(l=>`<li class="lv-${l.lv}"><time>${tm(l.at)}</time><div><b>${l.t}</b><span>${l.d}</span><small>${l.end?'Lasted '+du(l.end-l.at):'Still happening'}</small></div></li>`).join(''):'<li class="none">Nothing out of place so far. Alerts appear here with the time they happened.</li>');
+ $('alcount').textContent=act.length?`${act.length} active`:''}
+$('alx').onclick=()=>{AL.dis.add($('alert').dataset.id);alertUI()};
+$('algo').onclick=()=>{const z=$('alert').dataset.z;if(z==='test'){go('health');return}go('truck');pick(z)};
+function alertReset(){AL.on.clear();AL.seen={};AL.log=[];AL.dis.clear();alertUI()}
+const tog=(id,key)=>{const b=$(id);const set=()=>b.setAttribute('aria-pressed',AO[key]);set();b.onclick=()=>{AO[key]=!AO[key];set();try{localStorage.setItem(AOK,JSON.stringify(AO))}catch(e){}if(key==='snd'&&AO.snd)beep('watch')}};
+tog('alsnd','snd');tog('alsay','say');
+$('altest').onclick=()=>{const n={id:'test',z:'test',k:'',lv:'bad',t:'Test alert',d:'This is how a warning looks and sounds. Real alerts say which reading is out of place, what normal is, and link to the fix.',at:Date.now()};
+ AL.on.set('test',n);AL.dis.delete('test');AL.log.unshift({...n,end:0});fire(n);alertUI();
+ setTimeout(()=>{AL.on.delete('test');const l=AL.log.find(x=>x.id==='test'&&!x.end);if(l)l.end=Date.now();alertUI()},8000)};
+$('alrules').innerHTML=RULES.map(R=>`<tr><td>${R.t}</td><td>${LBL[R.z]}</td><td>${R.n}</td></tr>`).join('');
 // ---- recordings ----
 const RK=['spd','rpm','load','ect','iat','tps','adv','maf','volt','fuel','mpg','stft1','ltft1','stft2','ltft2','tft','o2a','o2b','cat'];
 let recs=[],rec=null,sel=[],chartKey='ltft2',delAsk=null;
@@ -1913,7 +2047,7 @@ function deriveLive(){if(!live)return;const mph=(v.spd??0)/1.609,eng=v.rpm>400;
    [3.22,2.29,1.55,1,.71].forEach((x,i)=>{const d=Math.abs(r-x)/x;if(d<best&&d<.15){best=d;g=i+1}})}
   v.gear=g?['','1st','2nd','3rd','4th','5th'][g]:mph>3?'Shifting':'Park/Neutral'}
  if(v.volt!==undefined)v.chg=!eng?'Engine off':v.volt>=13.2?'Charging':'Not charging'}
-function resetData(){v={};for(const k in hist)delete hist[k];trip={s:0,idle:0,gal:0,mi:0};disp={}}
+function resetData(){v={};for(const k in hist)delete hist[k];trip={s:0,idle:0,gal:0,mi:0};disp={};alertReset()}
 async function obdConnect(){if(!navigator.bluetooth){toast('Bluetooth isn’t available here. Open this page in the Bluefy app.',6000);go('setup');return}
  setStatus('Pick adapter','busy');
  try{const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SVCS});L.dev=dev;
