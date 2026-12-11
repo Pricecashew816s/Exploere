@@ -331,6 +331,7 @@ body{padding-bottom:84px}
   </section>
   <section class="card">
     <h2>Connection log</h2>
+    <p class="note" style="margin-top:0">App version 3 · Dec 11</p>
     <p class="sub">Shows each step of connecting to the adapter. If it won't connect, screenshot this or copy it and send it to whoever is helping you.</p>
     <pre class="clog" id="clog">Nothing yet. Tap Connect at the top.</pre>
     <div class="row"><button id="clogcp">Copy log</button></div>
@@ -2060,7 +2061,7 @@ function deriveLive(){if(!live)return;const mph=(v.spd??0)/1.609,eng=v.rpm>400;
  if(v.volt!==undefined)v.chg=!eng?'Engine off':v.volt>=13.2?'Charging':'Not charging'}
 function resetData(){v={};for(const k in hist)delete hist[k];trip={s:0,idle:0,gal:0,mi:0};disp={};alertReset()}
 async function obdConnect(){if(!navigator.bluetooth){toast('Bluetooth isn’t available here. Open this page in the Bluefy app.',6000);go('setup');return}
- setStatus('Pick adapter','busy');let stage='opening the device list';CLOG.length=0;clog('Connect tapped. Browser: '+navigator.userAgent.slice(-60));
+ setStatus('Pick adapter','busy');let stage='opening the device list';CLOG.length=0;clog('App version 3. Connect tapped. Browser: '+navigator.userAgent.slice(-60));
  const cancelled=e=>e&&(e.name==='NotFoundError'||/cancel/i.test(errText(e)));
  try{let dev;
   try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SVCS})}
