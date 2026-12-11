@@ -114,6 +114,7 @@ button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .alog span,.alog small{display:block;font-size:14px;line-height:1.4}
 .alog small{color:var(--mute);margin-top:2px}
 #alsnd[aria-pressed=true],#alsay[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.clog{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 ui-monospace,Menlo,monospace;background:color-mix(in srgb,var(--line) 40%,transparent);padding:10px 12px;border-radius:12px;max-height:320px;overflow:auto;margin:8px 0 0}
 .rt{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 .rt th,.rt td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .rt th{color:var(--mute);font-weight:600}
@@ -327,6 +328,12 @@ body{padding-bottom:84px}
     <div class="row"><button id="alsnd" aria-pressed="true">Sound</button><button id="alsay" aria-pressed="false">Say it out loud</button><button id="altest">Test alert</button></div>
     <p class="note">Bluefy has to be open on screen to alert you. The beep follows the ringer switch, so leave the ringer on. iPhone only allows sound after you've tapped the screen once since opening the app.</p>
     <details><summary>Everything it watches</summary><div class="scroll"><table class="rt"><thead><tr><th>Alert</th><th>Part</th><th>Normal</th></tr></thead><tbody id="alrules"></tbody></table></div></details>
+  </section>
+  <section class="card">
+    <h2>Connection log</h2>
+    <p class="sub">Shows each step of connecting to the adapter. If it won't connect, screenshot this or copy it and send it to whoever is helping you.</p>
+    <pre class="clog" id="clog">Nothing yet. Tap Connect at the top.</pre>
+    <div class="row"><button id="clogcp">Copy log</button></div>
   </section>
 </div>
 <section class="card build" id="build">
@@ -1592,11 +1599,11 @@ async function lkConnect(){if(K.ch)return;lkSay('Looking for the lock module…'
   K.ch=await svc.getCharacteristic(LKC);K.cmd=await svc.getCharacteristic(LKW);K.st=await svc.getCharacteristic(LKST);
   await K.st.startNotifications();K.st.addEventListener('characteristicvaluechanged',e=>lkStatus(e.target.value));
   K.msg='Connected.';lkStatus(await K.st.readValue());renderDoors()}
- catch(e){K.ch=null;lkSay(e.name==='NotFoundError'?'No module picked.':'Could not connect: '+e.message);renderDoors()}}
+ catch(e){K.ch=null;lkSay(e&&e.name==='NotFoundError'?'No module picked.':'Could not connect: '+errText(e));renderDoors()}}
 const lkWait=(ms=6000)=>new Promise(ok=>{K.wait=ok;setTimeout(()=>{if(K.wait===ok){K.wait=null;ok('timeout')}},ms)});
 async function lkPair(){const key=crypto.getRandomValues(new Uint8Array(32)),out=new Uint8Array(33);out[0]=0x50;out.set(key,1);
  K.pending=toHex(key);lkSay('Pairing…');const w=lkWait();
- try{await K.cmd.writeValue(out)}catch(e){K.pending=null;lkSay('Pairing failed: '+e.message);return}
+ try{await K.cmd.writeValue(out)}catch(e){K.pending=null;lkSay('Pairing failed: '+errText(e));return}
  if(await w==='timeout'){K.pending=null;lkSay('No answer from the module. Move closer and try again.')}renderDoors()}
 async function lkSend(cmd){if(K.busy||!K.ch)return;const kh=lkKey();if(!kh)return;K.busy=true;renderDoors();lkSay('Sending…');
  try{const dv=await K.ch.readValue(),nonce=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength).slice(0,16);
@@ -1605,7 +1612,7 @@ async function lkSend(cmd){if(K.busy||!K.ch)return;const kh=lkKey();if(!kh)retur
   const mac=new Uint8Array(await crypto.subtle.sign('HMAC',key,msg)),out=new Uint8Array(33);out[0]=cmd;out.set(mac,1);
   const w=lkWait();await K.cmd.writeValue(out);if(await w==='timeout')K.msg='No answer from the module. Check that the truck is in range.';
   if(navigator.vibrate)navigator.vibrate(30)}
- catch(e){K.msg='Command failed: '+e.message}
+ catch(e){K.msg='Command failed: '+errText(e)}
  K.busy=false;renderDoors()}
 document.addEventListener('click',e=>{const b=e.target.closest('#lkconn,#lkpair,#lkrepair,#lkdrop,[data-cmd]');if(!b)return;
  if(b.id==='lkconn')lkConnect();else if(b.id==='lkpair'||b.id==='lkrepair')lkPair();
@@ -1980,7 +1987,11 @@ document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',(
  .catch(()=>{$('seg').hidden=true});
 
 // ---- live OBD2 over Web Bluetooth (ELM327 BLE adapter, Bluefy) ----
-const OBD_SVCS=[0xfff0,0xffe0,0x18f0,'e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455'];
+const U16=n=>'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb';
+const OBD_SVCS=[U16(0xfff0),U16(0xffe0),U16(0x18f0),'e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','6e400001-b5a3-f393-e0a9-e50e24dcca9e'];
+const errText=e=>{if(e==null)return'no details given';if(typeof e==='string')return e;if(e.message)return e.message;if(e.name)return e.name;try{const j=JSON.stringify(e);if(j&&j!=='{}')return j}catch(x){}const t=String(e);return t==='[object Object]'?'no details given':t};
+const CLOG=[];function clog(m){const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});CLOG.push(t+'  '+m);if(CLOG.length>80)CLOG.shift();const el=$('clog');if(el)el.textContent=CLOG.join('\n')}
+const P=c=>c.properties||{};
 const L={dev:null,wr:null,nt:null,buf:'',wait:null,q:Promise.resolve(),on:false,sup:null,unsup:new Set(),miss:{},can:false,n:0,bg:0};
 let live=false;
 const DTCN={P0171:'System too lean, bank 1',P0174:'System too lean, bank 2',P0172:'System too rich, bank 1',P0175:'System too rich, bank 2',
@@ -2004,9 +2015,9 @@ function toast(m,ms=4000){const e=$('toast');e.textContent=m;e.classList.add('on
 function setStatus(txt,st){$('status').textContent=txt;$('dot').className='dot '+(st||'');const b=$('conn');
  b.textContent=st==='live'||st==='busy'?'Disconnect':'Connect';b.classList.toggle('pri',!(st==='live'||st==='busy'))}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function bleWrite(txt){const d=new TextEncoder().encode(txt),c=L.wr,nr=c.properties.writeWithoutResponse&&!c.properties.write;
+async function bleWrite(txt){const d=new TextEncoder().encode(txt),c=L.wr,nr=P(c).writeWithoutResponse&&!P(c).write;
  for(let i=0;i<d.length;i+=20){const part=d.slice(i,i+20);
-  if(nr&&c.writeValueWithoutResponse)await c.writeValueWithoutResponse(part);else if(c.writeValueWithResponse&&c.properties.write)await c.writeValueWithResponse(part);else await c.writeValue(part)}}
+  if(nr&&c.writeValueWithoutResponse)await c.writeValueWithoutResponse(part);else if(c.writeValueWithResponse&&P(c).write)await c.writeValueWithResponse(part);else await c.writeValue(part)}}
 function onData(e){const dv=e.target.value;L.buf+=new TextDecoder().decode(new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength));
  if(L.buf.includes('>')&&L.wait){const r=L.buf;L.buf='';const w=L.wait;L.wait=null;w(r)}}
 // one command at a time; resolves with the adapter's reply text, or 'TIMEOUT'
@@ -2049,25 +2060,40 @@ function deriveLive(){if(!live)return;const mph=(v.spd??0)/1.609,eng=v.rpm>400;
  if(v.volt!==undefined)v.chg=!eng?'Engine off':v.volt>=13.2?'Charging':'Not charging'}
 function resetData(){v={};for(const k in hist)delete hist[k];trip={s:0,idle:0,gal:0,mi:0};disp={};alertReset()}
 async function obdConnect(){if(!navigator.bluetooth){toast('Bluetooth isn’t available here. Open this page in the Bluefy app.',6000);go('setup');return}
- setStatus('Pick adapter','busy');
- try{const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SVCS});L.dev=dev;
+ setStatus('Pick adapter','busy');let stage='opening the device list';CLOG.length=0;clog('Connect tapped. Browser: '+navigator.userAgent.slice(-60));
+ const cancelled=e=>e&&(e.name==='NotFoundError'||/cancel/i.test(errText(e)));
+ try{let dev;
+  try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SVCS})}
+  catch(e){if(cancelled(e))throw e;clog('Device list (all devices) failed: '+errText(e)+'. Trying adapter filter.');
+   dev=await navigator.bluetooth.requestDevice({filters:OBD_SVCS.map(u=>({services:[u]})),optionalServices:OBD_SVCS})}
+  L.dev=dev;clog('Picked: '+(dev.name||'(no name)'));
   dev.addEventListener('gattserverdisconnected',onDrop);setStatus('Connecting','busy');
-  const srv=await dev.gatt.connect();let wr=null,nt=null;
-  for(const u of OBD_SVCS){let svc;try{svc=await srv.getPrimaryService(u)}catch(e){continue}
-   let cs=[];try{cs=await svc.getCharacteristics()}catch(e){continue}
-   wr=cs.find(c=>c.properties.write||c.properties.writeWithoutResponse);nt=cs.find(c=>c.properties.notify||c.properties.indicate);
+  stage='connecting to the adapter';const srv=await dev.gatt.connect();clog('Connected to the adapter.');
+  stage='finding the adapter’s serial service';let wr=null,nt=null,svcs=[];
+  for(const u of OBD_SVCS){try{svcs.push([u,await srv.getPrimaryService(u)])}catch(e){}}
+  if(!svcs.length){try{svcs=(await srv.getPrimaryServices()).map(x=>[x.uuid,x])}catch(e){clog('Listing services failed: '+errText(e))}}
+  clog('Services found: '+(svcs.map(x=>String(x[0]).slice(0,8)).join(', ')||'none'));
+  for(const[u,svc]of svcs){let cs=[];try{cs=await svc.getCharacteristics()}catch(e){clog('Characteristics of '+String(u).slice(0,8)+' failed: '+errText(e));continue}
+   clog(String(u).slice(0,8)+' has '+cs.map(c=>String(c.uuid).slice(4,8)+'['+Object.keys(P(c)).filter(k=>P(c)[k]===true).join(' ')+']').join(', '));
+   wr=cs.find(c=>P(c).write||P(c).writeWithoutResponse);nt=cs.find(c=>P(c).notify||P(c).indicate);
+   if(!wr)wr=cs.find(c=>/fff2|ffe1|2af1|8841|6e400002|bef8d6c9/i.test(c.uuid));
+   if(!nt)nt=cs.find(c=>/fff1|ffe1|2af0|1e4d|6e400003|bef8d6c9/i.test(c.uuid));
    if(wr&&nt)break;wr=nt=null}
-  if(!wr)throw new Error('That device isn’t an OBD2 adapter the app knows.');
-  L.wr=wr;L.nt=nt;await nt.startNotifications();nt.addEventListener('characteristicvaluechanged',onData);
-  setStatus('Starting','busy');await send('ATZ',4000);await sleep(300);
+  if(!wr||!nt)throw new Error('This adapter has no serial service the app recognises. Send the Connection log from Set up.');
+  L.wr=wr;L.nt=nt;stage='turning on notifications';await nt.startNotifications();nt.addEventListener('characteristicvaluechanged',onData);
+  clog('Listening on '+String(nt.uuid).slice(4,8)+', writing to '+String(wr.uuid).slice(4,8)+'.');
+  stage='waking the adapter';setStatus('Starting','busy');const z=await send('ATZ',4000);clog('ATZ → '+z.replace(/[\r\n>]+/g,' ').trim().slice(0,40));await sleep(300);
+  if(z==='TIMEOUT'){clog('No reply to ATZ, trying once more.');const z2=await send('ATI',4000);clog('ATI → '+z2.replace(/[\r\n>]+/g,' ').trim().slice(0,40));if(z2==='TIMEOUT')throw new Error('The adapter connected but never answered. Unplug it for 10 seconds, plug it back in, and try again.')}
   for(const c of['ATE0','ATL0','ATS0','ATH0','ATAT1','ATSP0'])await send(c);
-  setStatus('Finding truck','busy');L.unsup=new Set();L.miss={};L.sup=await readSup();
+  stage='talking to the truck';setStatus('Finding truck','busy');L.unsup=new Set();L.miss={};L.sup=await readSup();
+  clog(L.sup?'Truck answered. It reports '+L.sup.size+' readings.':'Truck did not answer 0100.');
   if(!L.sup){toast('The adapter is connected but the truck isn’t answering. Turn the key to ON and tap Connect again.',7000);obdDrop(true);return}
   const dp=lines(await send('ATDPN'),'ATDPN')[0]||'';L.can=/[6-9]$/.test(dp);
   resetData();dtc=[];mil=false;L.codesRead=0;live=true;L.on=true;L.n=0;
   setStatus('Live','live');toast('Connected to your Explorer.');document.querySelectorAll('#tripnote').forEach(e=>e.textContent='Trip numbers count from when you connected.');
-  readReady().then(()=>poll())}
- catch(e){if(e.name==='NotFoundError'){setStatus(live?'Live':'Demo data',live?'live':'');return}toast('Couldn’t connect: '+e.message,6000);obdDrop(true)}}
+  clog('Live.');readReady().then(()=>poll())}
+ catch(e){if(cancelled(e)){clog('Device list closed without picking.');setStatus(live?'Live':'Demo data',live?'live':'');return}
+  clog('FAILED while '+stage+': '+errText(e));toast('Couldn’t connect while '+stage+': '+errText(e)+'. Details: Set up › Connection log.',9000);obdDrop(true)}}
 function obdDrop(user){L.on=false;const w=L.wait;L.wait=null;if(w)w('NOCONN');L.wr=null;
  if(live){live=false;resetData();trip={s:1260,idle:250,gal:.93,mi:14.6};dtc=[];mil=false;dtcs();
   document.querySelectorAll('#tripnote').forEach(e=>e.textContent='Trip numbers are sample data until you connect.')}
@@ -2089,6 +2115,7 @@ async function liveClear(){const b=$('clear');if(Date.now()-clrAsk>4000){clrAsk=
  clrAsk=0;b.textContent='Clear codes';$('cnote').textContent='Clearing…';const r=await send('04',6000);
  if(/44/.test(lines(r,'04').join(''))){dtc=[];mil=false;dtcs();$('cnote').textContent='Codes cleared. The readiness monitors take a few days of mixed driving to come back.'}
  else $('cnote').textContent='The truck didn’t confirm. Clearing only works with the key ON and the engine off on some trucks; try that.'}
+$('clogcp').onclick=async()=>{const b=$('clogcp');try{await navigator.clipboard.writeText(CLOG.join('\n')||'empty');b.textContent='Copied'}catch(e){b.textContent='Copy failed: take a screenshot'}setTimeout(()=>b.textContent='Copy log',2500)};
 function tick(){if(live){deriveLive();record();recTick();paint();health()}else sim()}
 
 sim();dtcs();pick('engine');go(location.hash.slice(1)||'truck',false);setInterval(tick,1000);
