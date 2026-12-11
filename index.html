@@ -248,7 +248,7 @@ body{padding-bottom:84px}
 <div class="wrap">
 <header>
   <h1>Explorer<small>2006 Ford Explorer</small></h1>
-  <a class="recpill" id="recpill" href="#records" hidden><span class="rdot"></span><span id="recpt">0:00</span></a><div class="pill"><span class="dot" id="dot"></span><span id="status">Demo data</span><button id="conn" class="conn pri">Connect</button></div>
+  <a class="recpill" id="recpill" href="#records" hidden><span class="rdot"></span><span id="recpt">0:00</span></a><div class="pill"><span class="dot off" id="dot"></span><span id="status">Not connected</span><button id="conn" class="conn pri">Connect</button></div>
 </header>
 
 <main class="view" id="v-truck">
@@ -267,7 +267,7 @@ body{padding-bottom:84px}
   <div>
     <div class="vrow"><span class="vicon" id="vicon" aria-hidden="true"></span><div><div class="verdict" id="verdict"></div><p class="sub" id="vsub" style="margin:0"></p></div></div>
     <div class="trip" id="trip"></div>
-    <p class="note">Every reading is checked against normal ranges for a 2006 Explorer and averaged over time, so one odd blip doesn't raise an alarm. Anything flagged gets a “How to fix” guide. <span id="tripnote">Trip numbers are sample data until you connect.</span></p>
+    <p class="note">Every reading is checked against normal ranges for a 2006 Explorer and averaged over time, so one odd blip doesn't raise an alarm. Anything flagged gets a “How to fix” guide. <span id="tripnote">Trip numbers count from when you connect.</span></p>
   </div>
   <div>
     <ul class="cks" id="cks"></ul>
@@ -308,7 +308,7 @@ body{padding-bottom:84px}
 <div class="low one">
   <section class="card setup">
     <h2>Connect to your truck</h2>
-    <p class="sub">Until you tap Connect, the app shows a sample drive so you can look around.</p>
+    <p class="sub">Every reading shows 0 until you tap Connect and the app is talking to your truck.</p>
     <ol>
       <li><b>Use Bluefy.</b> Safari on iPhone can't use Bluetooth from a web page, so open this page in the free <b>Bluefy – Web BLE Browser</b> app from the App Store. Allow Bluetooth when it asks.</li>
       <li><b>Get a Bluetooth LE OBD2 adapter.</b> iPhones only connect to BLE adapters, not the cheap “classic Bluetooth” ones. Ones that work: Veepeak OBDCheck BLE+, Vgate iCar Pro BLE 4.0, OBDLink CX.</li>
@@ -331,7 +331,7 @@ body{padding-bottom:84px}
   </section>
   <section class="card">
     <h2>Connection log</h2>
-    <p class="note" style="margin-top:0">App version 3 · Dec 11</p>
+    <p class="note" style="margin-top:0">App version 4 · Dec 11</p>
     <p class="sub">Shows each step of connecting to the adapter. If it won't connect, screenshot this or copy it and send it to whoever is helping you.</p>
     <pre class="clog" id="clog">Nothing yet. Tap Connect at the top.</pre>
     <div class="row"><button id="clogcp">Copy log</button></div>
@@ -1540,29 +1540,16 @@ function tween(el,k,to){const vEl=el.querySelector('.v');
  const step=now=>{const p=Math.min(1,(now-t0)/700),e=1-(1-p)**3,x=from+(to-from)*e,[n,u]=fmt(k,x);vEl.innerHTML=`${n}<u>${u}</u>`;if(p<1)el._raf=requestAnimationFrame(step)};
  el._raf=requestAnimationFrame(step)}
 function paint(){for(const k of Z.find(z=>z.id===zone).stats){const el=$('s-'+k);if(!el)continue;const s=S[k];
+ if(!live){const u=s.u==='txt'?'':fmt(k,1)[1];el.querySelector('.v').innerHTML=s.u==='txt'?'–':`0<u>${u}</u>`;disp[k]=undefined;el.classList.remove('bad');const i=el.querySelector('.bar i');if(i)i.style.width='0';continue}
  if(v[k]===undefined){if(live){const na=L.unsup.has(k);el.querySelector('.v').innerHTML=na?'<u class="na">not reported by this truck</u>':'–';disp[k]=undefined;const i=el.querySelector('.bar i');if(i)i.style.width='0'}continue}
  tween(el,k,v[k]);
  const bad=typeof v[k]==='number'&&((s.hi!==undefined&&v[k]>s.hi)||(s.lo!==undefined&&v[k]<s.lo));el.classList.toggle('bad',bad||[...AL.on.values()].some(a=>a.k===k));
  const i=el.querySelector('.bar i');if(i)i.style.width=Math.max(0,Math.min(100,(v[k]-s.mn)/(s.mx-s.mn)*100))+'%'}}
-// sample drive: idle, pull away, cruise, slow, repeat
-function frame(t,o={}){const c=t%60,w=Math.min(1,t/90),L1=o.l1??4.2,L2=o.l2??9.8,SB=o.sb??1.8,MK=o.mk??1;
- const spd=c<6?0:c<18?(c-6)*8:c<44?96+6*Math.sin(t/3):c<54?96-(c-44)*9.6:0;
- const acc=c>=6&&c<18,gear=spd<1?0:spd<20?1:spd<38?2:spd<58?3:spd<80?4:5,ratio=[0,3.22,2.29,1.55,1,.71][gear];
- const rpm=spd<1?680+8*Math.sin(t):Math.min(5200,spd/1.609*3.55*ratio*684/60*(acc?1.08:1));
- const tps=spd<1?0:acc?40+3*Math.sin(t):c<44?14+Math.sin(t/3):2;
- const maf=((spd<1?5:acc?55:c<44?32:7)+Math.sin(t/2))*MK;
- return{rpm,spd,tps,maf,load:spd<1?21:acc?62:c<44?31:15,ect:20+w*72+Math.sin(t/20),iat:24+Math.sin(t/30),adv:spd<1?12:acc?18:31,
-  run:4+t/60,dcl:3911+t*.03,dmil:0,baro:101.2,volt:spd<1&&t<3?12.5:14.15+.05*Math.sin(t/7),chg:'Charging',fuel:62-t*.005,
-  mpg:spd<1?0:Math.min(40,(spd/1.609)/(maf*0.0874)),
-  stft1:1.2*Math.sin(t/4),ltft1:L1,stft2:SB+1.2*Math.sin(t/5),ltft2:L2,
-  tft:18+w*62,gear:gear?['','1st','2nd','3rd','4th','5th'][gear]:'Park/Neutral',
-  o2a:.45+.4*Math.sin(t*2.7),o2b:.45+.4*Math.sin(t*2.3+1),cat:150+w*450,rdy:'6 of 7 ready'}}
-function sim(){t+=1;v=frame(t);record();recTick();paint();health()}
 function dtcs(){$('milico').style.stroke=mil?'var(--red)':'var(--mute)';$('milt').textContent=mil?'Light on':'Light off';
  $('dtcs').innerHTML=dtc.length?dtc.map(d=>`<div class="dtc"><b>${d[0]}</b>${d[1]}</div>`).join(''):'<div class="dtc">No stored codes.</div>';
  health()}
-$('read').onclick=()=>{if(live)return liveCodes();dtc=[['P0171','System too lean, bank 1'],['P0174','System too lean, bank 2']];mil=true;dtcs();$('cnote').textContent='Sample codes. On a 2006 Explorer this pair usually means a vacuum leak, often the upper intake gasket or PCV hose.'};
-$('clear').onclick=()=>{if(live)return liveClear();dtc=[];mil=false;dtcs();$('cnote').textContent='Codes cleared (sample). Readiness monitors reset and take a few days of driving to come back.'};
+$('read').onclick=()=>{if(live)return liveCodes();return toast('Connect to your truck first, then read codes.');dtc=[['P0171','System too lean, bank 1'],['P0174','System too lean, bank 2']];mil=true;dtcs();$('cnote').textContent='Sample codes. On a 2006 Explorer this pair usually means a vacuum leak, often the upper intake gasket or PCV hose.'};
+$('clear').onclick=()=>{if(live)return liveClear();return toast('Connect to your truck first.');dtc=[];mil=false;dtcs();$('cnote').textContent='Codes cleared (sample). Readiness monitors reset and take a few days of driving to come back.'};
 // ---- power locks: Explorer Lock module over Web Bluetooth ----
 const LKS='6e8b4975-4bfa-43cf-98ee-b80bbe76322b',LKC='4e07939b-e5c6-49f9-9ad4-a28a477b9f88',LKW='7e6f9aa1-b22e-4c7a-8d5b-54851de1cefe',LKST='39f7529f-f0c4-41f2-81d2-61cb5560f6da',LKKEY='explorer-lockkey';
 const K={dev:null,ch:null,cmd:null,st:null,s:null,busy:false,pending:null,msg:'',wait:null};
@@ -1626,12 +1613,12 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold]'))e
 // ---- health monitor ----
 const FIX={"lean_both": {"difficulty": "Easy to moderate DIY", "causes": ["Vacuum leak at the upper intake manifold gasket (very common on the 4.0L SOHC)", "Cracked PCV hose or elbow at the back of the intake", "Dirty mass air flow (MAF) sensor reading too little air", "Cracked intake air tube between the air box and throttle body", "Weak fuel pump or clogged fuel filter (frame rail, driver side)"], "steps": ["Start cheap: spray the MAF sensor with MAF cleaner (only MAF cleaner, never carb cleaner). It sits in the intake tube by the air box. Let it dry 10 minutes, reconnect, and watch the trims over a drive.", "With the engine idling, listen around the top of the intake for a hiss. Check the PCV hose at the back of the upper intake and the brake booster hose for cracks; squeeze them, old ones crumble.", "Squeeze-check the big rubber intake tube for splits, especially on the underside and at the bellows.", "Find hidden leaks: at idle, spray short bursts of soapy water (or carb cleaner, carefully, away from the exhaust) along the upper intake gasket line. If the idle changes or the short-term trim drops in the app, you found the leak.", "No luck? A shop smoke test finds any vacuum leak in minutes.", "If no leak is found and trims rise mostly at highway speed, have the fuel pressure tested; that points to the pump or filter."], "parts": [["MAF sensor cleaner", "$8–12"], ["PCV valve and hose", "$10–30"], ["Upper intake gasket set", "$20–45"], ["Shop smoke test", "$75–150"], ["Fuel filter", "$15–30"]], "safety": "Never spray anything flammable near a hot exhaust manifold."}, "lean_bank": {"difficulty": "Moderate DIY", "causes": ["Leak at the lower intake gasket on that side", "Clogged or weak fuel injector on that side", "Exhaust leak ahead of that side's upstream O2 sensor (pulls in air and fools the sensor)", "Failing upstream O2 sensor on that side"], "steps": ["On your 4.0L V6, bank 1 is the passenger side (cylinders 1–3) and bank 2 is the driver side (cylinders 4–6).", "With the engine cold, start it and listen at that side's exhaust manifold for a ticking that fades as it warms: that's an exhaust leak, often a cracked manifold or blown gasket.", "At idle, spray soapy water along the intake gaskets on that side only and watch the short-term trim in the app.", "Check the O2 sensor on that side in Emissions: if it switches slowly or sits low, replace it.", "If those check out, a fuel injector cleaner in a full tank is worth a try; a shop can balance-test the injectors."], "parts": [["Fuel injector cleaner", "$10–15"], ["Upstream O2 sensor", "$40–90"], ["Exhaust manifold gasket", "$15–40"], ["Fuel injector", "$40–90 each"]], "safety": "Exhaust manifolds stay hot long after shutdown; let it cool before touching."}, "rich_bank": {"difficulty": "Moderate DIY to shop", "causes": ["Leaking or stuck-open fuel injector", "Failing upstream O2 sensor reading falsely lean", "Dirty or clogged air filter", "MAF sensor reading wrong", "Fuel pressure too high"], "steps": ["Check the air filter first; replace it if it's dark or clogged.", "Clean the MAF sensor with MAF cleaner.", "Pull the oil dipstick and smell it: a strong gasoline smell means fuel is getting into the oil, often a leaking injector.", "Look for black sooty exhaust or a fuel smell at the tailpipe.", "If it persists, a shop can test fuel pressure and check the injectors."], "parts": [["Engine air filter", "$12–25"], ["MAF sensor cleaner", "$8–12"], ["Upstream O2 sensor", "$40–90"]], "safety": "Running rich for a long time can overheat and ruin the catalytic converter."}, "hot": {"difficulty": "Easy checks, then DIY or shop", "causes": ["Low coolant from a leak (water pump, hoses, radiator)", "Fan clutch or cooling fan not pulling enough air", "Thermostat stuck closed", "Radiator clogged inside or packed with bugs and debris outside", "Bad radiator or reservoir cap"], "steps": ["Pull over and shut it off if the temperature keeps rising. Turning the heater on full hot pulls some heat out meanwhile.", "When it's fully cool, check the coolant level in the overflow tank. Top up with the same type that's in there (check the color; don't mix types).", "Look for drips or crusty dried coolant at the water pump, hose ends and radiator seams.", "With the engine off and cold, spin the fan by hand: it should feel some drag. If it spins freely, the fan clutch is likely worn.", "Hose the bugs and debris out of the radiator fins from the engine side.", "If it still runs hot, a shop can pressure-test the cooling system."], "parts": [["Coolant, 1 gallon", "$15–25"], ["Thermostat and gasket", "$15–35"], ["Radiator cap", "$10–20"], ["Fan clutch", "$60–150"], ["Pressure test at a shop", "$50–100"]], "safety": "Never open the radiator or reservoir cap on a hot engine: the coolant can spray out and burn you."}, "coldstart": {"difficulty": "Moderate DIY", "causes": ["Thermostat stuck open (by far the most likely; code P0128 follows)", "Low coolant level", "Coolant temperature sensor reading wrong"], "steps": ["Check the coolant level when the engine is cold.", "On a cold engine, start it and feel the upper radiator hose: it should stay cool for several minutes, then get hot quickly. If it warms gradually right away, the thermostat is open.", "Replace the thermostat: it sits in the housing where the upper radiator hose meets the engine. Use the same temperature rating as the old one (stamped on it).", "Refill and bleed the air out: fill the overflow tank, run with the heater on full hot until the upper hose is hot, and top up once it's cool."], "parts": [["Thermostat and gasket", "$15–35"], ["Coolant, 1 gallon", "$15–25"]], "safety": "Do this on a cold engine. Coolant is toxic and sweet-tasting, so keep pets away from spills."}, "nocharge": {"difficulty": "Easy checks, moderate repair", "causes": ["Loose or corroded battery terminals or ground cable", "Worn or slipping serpentine belt", "Failing alternator", "Old battery that won't hold a charge"], "steps": ["Clean and tighten both battery terminals; white or green crust stops charging. A wire brush and baking-soda water work.", "Check the serpentine belt for cracks, glazing, or squealing at startup.", "Most parts stores test the battery and alternator for free in the parking lot. Do that before buying anything.", "If the alternator fails the test, a remanufactured one is a moderate DIY job: disconnect the battery, release the belt tensioner, unbolt and swap.", "Batteries over about 5 years old are worth replacing if they test weak."], "parts": [["Battery terminal brush and cleaner", "$5–10"], ["Serpentine belt", "$25–50"], ["Alternator (remanufactured)", "$150–300"], ["Battery", "$150–250"]], "safety": "Disconnect the negative battery cable before working on the alternator."}, "overcharge": {"difficulty": "Moderate DIY", "causes": ["Failing voltage regulator inside the alternator", "Bad battery ground connection confusing the regulator"], "steps": ["Check and clean the battery ground cable where it bolts to the body and engine.", "Get the charging system tested free at a parts store.", "If the regulator is bad, the alternator gets replaced; the regulator is built in.", "Don't wait long: overcharging boils the battery and can damage electronics."], "parts": [["Alternator (remanufactured)", "$150–300"]], "safety": "A battery that smells like rotten eggs or is bulging is overcharged: don't charge or jump it."}, "o2_lazy": {"difficulty": "Moderate DIY", "causes": ["Old upstream O2 sensor (they slow down with age, often around 100,000 miles)", "Exhaust leak near the sensor", "Sensor contaminated by oil burning or a coolant leak"], "steps": ["Bank 1 sensor 1 is on the passenger side, bank 2 sensor 1 on the driver side, both ahead of the catalytic converters.", "Soak the sensor threads with penetrating oil the day before; they are often rusted in.", "Remove it with an O2 sensor socket while the exhaust is warm, not hot; warm threads let go more easily.", "Use a brand-name sensor (Motorcraft, Bosch, Denso, NTK); cheap ones often read badly.", "New sensors usually come with anti-seize on the threads; don't get any on the tip."], "parts": [["Upstream O2 sensor", "$40–90"], ["O2 sensor socket", "$8–15"], ["Penetrating oil", "$8"]], "safety": "Let the exhaust cool enough to touch with gloves."}, "cat_hot": {"difficulty": "Check right away", "causes": ["An engine misfire sending unburned fuel into the converter", "Running very rich"], "steps": ["Ease off and avoid hard acceleration until it's fixed; a glowing cat can start a fire in dry grass.", "Read codes: P0300–P0306 point to the misfiring cylinder.", "Your 4.0L uses a coil pack with plug wires: check the wires for cracks or arcing (watch at idle in the dark) and the coil pack for cracks.", "Spark plugs are due about every 100,000 miles; if they're original, replace them.", "Fix the misfire first; the converter may still be fine afterward."], "parts": [["Spark plugs, set of 6", "$30–60"], ["Plug wire set", "$35–70"], ["Coil pack", "$40–90"]], "safety": "Don't park over dry grass or leaves while the converter is overheating."}, "trans": {"difficulty": "Easy checks, then shop", "causes": ["Towing or climbing with a heavy load", "Low or old transmission fluid", "Restricted transmission cooler or cooler lines", "Torque converter slipping"], "steps": ["If it's very hot, stop and let it idle in Park for a few minutes so the cooler can catch up, then drive gently.", "Check the fluid with the engine warm and running in Park on level ground. It should be red, not brown or burnt-smelling. Your 5R55S uses Mercon V; check the dipstick or owner's manual before adding.", "Look at the cooler lines running to the radiator for leaks or kinks.", "When towing, use a lower gear on hills and fit an auxiliary transmission cooler.", "Burnt-smelling fluid or slipping shifts mean it's shop time; the 5R55S is known for servo and solenoid-body wear."], "parts": [["Mercon V fluid, per quart", "$6–10"], ["Auxiliary transmission cooler kit", "$40–100"], ["Fluid and filter service at a shop", "$150–250"]], "safety": "Keep hands clear of the fan and belt when checking fluid with the engine running."}, "idle_maf": {"difficulty": "Easy DIY", "causes": ["Dirty MAF sensor", "Vacuum leak (air sneaking in after the MAF)", "Dirty throttle body", "Clogged air filter"], "steps": ["Unplug the MAF sensor, remove its screws, and spray the sensing wires with MAF cleaner only. Don't touch the wires. Let it dry fully.", "Replace the air filter if it's dirty.", "With the key off, open the throttle plate by hand and wipe the black buildup off with throttle body cleaner on a rag. Your 2006 has an electronic throttle: don't force it or spray into it while the key is on.", "If it's still off, look for vacuum leaks (see the lean fixes)."], "parts": [["MAF sensor cleaner", "$8–12"], ["Throttle body cleaner", "$6–10"], ["Engine air filter", "$12–25"]], "safety": "Disconnect the MAF before spraying and never start the engine with it wet."}, "codes": {"difficulty": "Depends on the code", "causes": ["P0171 / P0174: running lean, usually a vacuum leak (see Fuel)", "P0455 / P0457 / P0442: evap leak, very often a loose or worn gas cap", "P0300–P0306: misfire, so check plugs, wires and the coil pack", "P0128: thermostat stuck open", "P0420 / P0430: catalytic converter efficiency, so rule out O2 sensors and exhaust leaks first"], "steps": ["Write the codes down before clearing anything.", "Gas cap codes: tighten the cap until it clicks several times. If the seal is cracked, replace the cap and clear the code.", "Fix the cause, then clear the codes and drive a few days to confirm they don't come back.", "A flashing check engine light means a severe misfire: drive gently and get it fixed right away."], "parts": [["Gas cap", "$12–25"]], "safety": "A flashing check engine light can overheat the catalytic converter."}, "not_ready": {"difficulty": "Just drive", "causes": ["Codes were cleared or the battery was disconnected recently", "Not enough mixed driving since"], "steps": ["Keep the fuel tank between 1/4 and 3/4 full; the evap test won't run outside that range.", "Let it sit overnight, then do a cold start and idle 2–3 minutes.", "Drive 10 minutes at a steady 45–60 mph, then some stop-and-go city driving with gentle stops.", "Repeat over a few days. Watch this check in the app; it updates as each test completes."], "parts": [], "safety": ""}, "mpg_low": {"difficulty": "Easy DIY", "causes": ["Low tire pressure", "Dirty air filter", "Old spark plugs or lazy O2 sensors", "Dragging brake", "Lots of idling or short trips, or a roof load"], "steps": ["Set tire pressure to the number on the driver door jamb sticker, with the tires cold.", "Check the air filter.", "After a drive, carefully feel near each wheel: one much hotter than the others means a dragging brake.", "Check the Fuel and Emissions checks in this app for lean, rich or slow O2 sensor warnings.", "Remove roof racks or cargo boxes you're not using."], "parts": [["Engine air filter", "$12–25"], ["Spark plugs, set of 6", "$30–60"]], "safety": ""}, "idling": {"difficulty": "Habit", "causes": ["Warming up or waiting with the engine running"], "steps": ["Modern engines warm up faster driving gently than idling; 30 seconds is enough before pulling away.", "Shut it off if you'll be waiting more than a minute or two."], "parts": [], "safety": ""}};
 const openFix=new Set();document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k){d.open?openFix.add(d.dataset.k):openFix.delete(d.dataset.k)}},true);
-const hist={};let trip={s:1260,idle:250,gal:.93,mi:14.6};
+const hist={};let trip={s:0,idle:0,gal:0,mi:0};
 function record(){for(const k in v)if(typeof v[k]==='number'){(hist[k]=hist[k]||[]).push(v[k]);if(hist[k].length>60)hist[k].shift()}
  trip.s++;if(!(v.spd>=1))trip.idle++;trip.gal+=(v.maf||0)*0.0874/3600;trip.mi+=(v.spd||0)/1.609/3600;watch()}
 const avg=(k,n=30)=>{const a=(hist[k]||[]).slice(-n);return a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN};
 const T=x=>fmt('ect',x).join(''),pc=x=>(x>0?'+':'')+x.toFixed(1)+'%';
-function checks(){const r=[],add=(z,lv,t,d,f)=>r.push({z,lv,t,d,f}),warm=avg('ect',5)>=80,running=v.rpm>400;
+function checks(){if(!live)return[];const r=[],add=(z,lv,t,d,f)=>r.push({z,lv,t,d,f}),warm=avg('ect',5)>=80,running=v.rpm>400;
  if(mil||dtc.length)add('engine','bad',`Check engine light on: ${dtc.length} code${dtc.length===1?'':'s'}`,'See the codes below. Fix the cause before clearing them.','codes');
  else add('engine','ok','No trouble codes','The engine computer has not flagged anything.');
  if(v.ect===undefined){}else if(v.ect>108)add('engine','bad','Engine running hot',`Coolant at ${T(v.ect)}. Pull over if it keeps climbing; check coolant level and the fan clutch.`,'hot');
@@ -1684,10 +1671,11 @@ function health(){const r=checks().sort((a,b)=>RANK[b.lv]-RANK[a.lv]);lastR=r;co
  const vd=$('verdict'),ok=r.filter(c=>c.lv==='ok');vd.className='verdict lv-'+worst;
  vd.textContent=nb?'Needs attention':nw?'Running fine':'Everything running well';
  $('vsub').textContent=nb?`${nb} problem${nb>1?'s':''}${nw?`, ${nw} to watch`:''}`:nw?`${nw} thing${nw>1?'s':''} to watch`:`All ${ok.length} checks normal`;
- const vi=$('vicon');vi.className='vicon lv-'+worst;setH(vi,ICON[worst]);
+ if(!live){vd.className='verdict lv-wait';vd.textContent='Not connected';$('vsub').textContent='Tap Connect to start checking your truck.'}
+ const vi=$('vicon');vi.className='vicon lv-'+(live?worst:'wait');setH(vi,ICON[live?worst:'wait']);
  $('badge').textContent=nb+nw||'';
  const mpg=trip.mi/trip.gal,okm=trip.gal>.01&&trip.mi>.1;
- $('trip').innerHTML=[[!okm?'–':imp?mpg.toFixed(1):(235.2/mpg).toFixed(1),imp?'mpg this trip':'L/100km this trip'],[imp?trip.mi.toFixed(1)+' mi':(trip.mi*1.609).toFixed(1)+' km','driven'],[trip.s?Math.round(trip.idle/trip.s*100)+'%':'–','time idling'],[imp?trip.gal.toFixed(2)+' gal':(trip.gal*3.785).toFixed(1)+' L','fuel used']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+ $('trip').innerHTML=[[!okm?(imp?'0.0':'0.0'):imp?mpg.toFixed(1):(235.2/mpg).toFixed(1),imp?'mpg this trip':'L/100km this trip'],[imp?trip.mi.toFixed(1)+' mi':(trip.mi*1.609).toFixed(1)+' km','driven'],[trip.s?Math.round(trip.idle/trip.s*100)+'%':'0%','time idling'],[imp?trip.gal.toFixed(2)+' gal':(trip.gal*3.785).toFixed(1)+' L','fuel used']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
  sync($('cks'),r.filter(c=>c.lv!=='ok'),1,'h');sync($('cksok'),ok,1,'o');$('nsum').textContent=`${ok.length} checks normal`;
  const zf=$('zf');if(zf){let ul=zf.firstElementChild;if(!ul||ul.dataset.z!==zone){zf.innerHTML=`<ul class="cks" data-z="${zone}"></ul>`;ul=zf.firstElementChild}sync(ul,r.filter(c=>c.z===zone&&RANK[c.lv]>=2),0,'z')}
  document.querySelectorAll('.hs').forEach(h=>{const w=r.filter(c=>c.z===h.dataset.z).reduce((m,c)=>Math.max(m,RANK[c.lv]),0);h.classList.toggle('watch',w===2);h.classList.toggle('bad',w===3)})}
@@ -1766,7 +1754,7 @@ let AC=null;addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioConte
 function beep(lv){if(!AO.snd||!AC)return;const t0=AC.currentTime+.02,tones=lv==='bad'?[880,660,880,660]:[740,740];
  tones.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t0+i*.2;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.35,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.17);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.18)})}
 function fire(a){beep(a.lv);if(AO.say&&window.speechSynthesis){try{speechSynthesis.speak(new SpeechSynthesisUtterance((a.lv==='bad'?'Warning. ':'')+a.t))}catch(e){}}}
-function watch(){const now=Date.now(),c={warm:avg('ect',5)>=80,run:v.rpm>400};c.idle=c.run&&v.spd<1;
+function watch(){if(!live)return;const now=Date.now(),c={warm:avg('ect',5)>=80,run:v.rpm>400};c.idle=c.run&&v.spd<1;
  for(const R of RULES){let d=false;try{d=R.c(c)}catch(e){}
   const s=AL.seen[R.id]||(AL.seen[R.id]={since:0,off:0,fired:0}),a=AL.on.get(R.id);
   if(d){s.off=0;if(!s.since)s.since=now;
@@ -1791,10 +1779,8 @@ $('alrules').innerHTML=RULES.map(R=>`<tr><td>${R.t}</td><td>${LBL[R.z]}</td><td>
 // ---- recordings ----
 const RK=['spd','rpm','load','ect','iat','tps','adv','maf','volt','fuel','mpg','stft1','ltft1','stft2','ltft2','tft','o2a','o2b','cat'];
 let recs=[],rec=null,sel=[],chartKey='ltft2',delAsk=null;
-function sampleRec(id,name,note,daysAgo,o){const rows=[];for(let t=0;t<900;t++){const f=frame(t,o);rows.push(RK.map(k=>+f[k].toFixed(2)))}
- const d=new Date();d.setDate(d.getDate()-daysAgo);d.setHours(17,40,0,0);return{id,name,note,start:d.getTime(),rows,sample:true}}
 function loadRecs(){let mine=[];try{mine=JSON.parse(localStorage.getItem('explorer-recs')||'[]')}catch(e){}
- recs=mine.length?mine:[sampleRec('s2','After intake gasket fix','New upper intake gasket and PCV hose',2,{l1:1.4,l2:2.1,sb:.2,mk:.93}),sampleRec('s1','Before repair','Bank 2 lean, P0174',9,{})];
+ recs=mine;
  sel=recs.slice(0,2).map(r=>r.id)}
 function saveRecs(){try{localStorage.setItem('explorer-recs',JSON.stringify(recs.filter(r=>!r.sample)))}catch(e){$('rsub').textContent='This browser would not save the drive; it stays until you close the page.'}}
 function summ(r){const col=k=>r.rows.map(x=>x[RK.indexOf(k)]);const spd=col('spd'),maf=col('maf');
@@ -1807,6 +1793,7 @@ function recTick(){if(!rec)return;rec.rows.push(RK.map(k=>typeof v[k]==='number'
  $('rtime').textContent=tm;$('recpt').textContent=tm;$('rsub').textContent=`${sec} samples · ${RK.length} readings each`;
  if(sec>=3600)toggleRec()}
 function toggleRec(){const b=$('recbtn');
+ if(!rec&&!live){toast('Connect to your truck first, then record.');return}
  if(!rec){rec={id:'r'+Date.now(),name:'Drive '+when(Date.now()),note:'',start:Date.now(),rows:[]};b.setAttribute('aria-pressed','true');$('reclbl').textContent='Stop';$('rtime').textContent='0:00';$('recpill').hidden=false;$('recdot').classList.add('on')}
  else{const r=rec;rec=null;b.setAttribute('aria-pressed','false');$('reclbl').textContent='Record';$('recpill').hidden=true;$('recdot').classList.remove('on');
   if(r.rows.length>=5){recs.unshift(r);sel=[r.id,...sel].slice(0,2);saveRecs();$('rtime').textContent='Saved';$('rsub').textContent=`“${r.name}” · ${dur(r.rows.length/60)}. Rename it or add a note below.`}
@@ -2061,7 +2048,7 @@ function deriveLive(){if(!live)return;const mph=(v.spd??0)/1.609,eng=v.rpm>400;
  if(v.volt!==undefined)v.chg=!eng?'Engine off':v.volt>=13.2?'Charging':'Not charging'}
 function resetData(){v={};for(const k in hist)delete hist[k];trip={s:0,idle:0,gal:0,mi:0};disp={};alertReset()}
 async function obdConnect(){if(!navigator.bluetooth){toast('Bluetooth isn’t available here. Open this page in the Bluefy app.',6000);go('setup');return}
- setStatus('Pick adapter','busy');let stage='opening the device list';CLOG.length=0;clog('App version 3. Connect tapped. Browser: '+navigator.userAgent.slice(-60));
+ setStatus('Pick adapter','busy');let stage='opening the device list';CLOG.length=0;clog('App version 4. Connect tapped. Browser: '+navigator.userAgent.slice(-60));
  const cancelled=e=>e&&(e.name==='NotFoundError'||/cancel/i.test(errText(e)));
  try{let dev;
   try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SVCS})}
@@ -2093,12 +2080,11 @@ async function obdConnect(){if(!navigator.bluetooth){toast('Bluetooth isn’t av
   resetData();dtc=[];mil=false;L.codesRead=0;live=true;L.on=true;L.n=0;
   setStatus('Live','live');toast('Connected to your Explorer.');document.querySelectorAll('#tripnote').forEach(e=>e.textContent='Trip numbers count from when you connected.');
   clog('Live.');readReady().then(()=>poll())}
- catch(e){if(cancelled(e)){clog('Device list closed without picking.');setStatus(live?'Live':'Demo data',live?'live':'');return}
+ catch(e){if(cancelled(e)){clog('Device list closed without picking.');setStatus(live?'Live':'Not connected',live?'live':'off');return}
   clog('FAILED while '+stage+': '+errText(e));toast('Couldn’t connect while '+stage+': '+errText(e)+'. Details: Set up › Connection log.',9000);obdDrop(true)}}
 function obdDrop(user){L.on=false;const w=L.wait;L.wait=null;if(w)w('NOCONN');L.wr=null;
- if(live){live=false;resetData();trip={s:1260,idle:250,gal:.93,mi:14.6};dtc=[];mil=false;dtcs();
-  document.querySelectorAll('#tripnote').forEach(e=>e.textContent='Trip numbers are sample data until you connect.')}
- setStatus('Demo data','');
+ if(live){live=false;resetData();dtc=[];mil=false;if(rec)toggleRec();document.querySelectorAll('#panel .st').forEach(el=>cancelAnimationFrame(el._raf));paint();dtcs()}
+ setStatus('Not connected','off');
  try{if(user&&L.dev&&L.dev.gatt.connected)L.dev.gatt.disconnect()}catch(e){}}
 function onDrop(){if(!L.on&&!live)return;const was=live;obdDrop(false);if(was){setStatus('Signal lost','err');toast('Lost the adapter. Tap Connect to reconnect.',6000)}}
 $('conn').onclick=()=>{if(live||L.on||$('dot').classList.contains('busy'))obdDrop(true);else obdConnect()};
@@ -2117,9 +2103,9 @@ async function liveClear(){const b=$('clear');if(Date.now()-clrAsk>4000){clrAsk=
  if(/44/.test(lines(r,'04').join(''))){dtc=[];mil=false;dtcs();$('cnote').textContent='Codes cleared. The readiness monitors take a few days of mixed driving to come back.'}
  else $('cnote').textContent='The truck didn’t confirm. Clearing only works with the key ON and the engine off on some trucks; try that.'}
 $('clogcp').onclick=async()=>{const b=$('clogcp');try{await navigator.clipboard.writeText(CLOG.join('\n')||'empty');b.textContent='Copied'}catch(e){b.textContent='Copy failed: take a screenshot'}setTimeout(()=>b.textContent='Copy log',2500)};
-function tick(){if(live){deriveLive();record();recTick();paint();health()}else sim()}
+function tick(){if(live){deriveLive();record();recTick();paint();health()}}
 
-sim();dtcs();pick('engine');go(location.hash.slice(1)||'truck',false);setInterval(tick,1000);
+paint();dtcs();pick('engine');go(location.hash.slice(1)||'truck',false);setInterval(tick,1000);
 }
 </script>
 </body>
