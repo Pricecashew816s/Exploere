@@ -331,27 +331,6 @@ body{padding-bottom:84px}
 @media(prefers-reduced-motion:reduce){.view,.swap,.ck,.recpill .rdot,.recdot.on{animation:none}.tag,.hs::before{transition:none}}
 @media(max-width:860px){.main,.low,.health{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.photo{border-radius:14px}.hs{width:40px;height:40px;margin:-20px 0 0 -20px}.hs::before{inset:10px;border-width:3px}}
-.tgrid{display:grid;gap:14px}
-@media(min-width:900px){.tgrid{grid-template-columns:1fr 1fr}.tgrid .wide{grid-column:1/-1}}
-.tune .cks{margin-top:12px}
-.tsheet{width:100%;font-size:15px}
-.tsheet td:first-child{font-weight:600;white-space:nowrap;padding-right:12px}
-.tsheet td span{display:block;font-size:14px;color:var(--mute)}
-.tsheet tr.skip td{color:var(--mute)}
-.tsheet tr.skip td:first-child{font-weight:500}
-.pres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.pres div{background:var(--bg);border-radius:12px;padding:8px 10px}
-.pres b{display:block;font:600 24px/1.15 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pres span{font-size:13px;color:var(--mute)}
-.pbig{font:700 44px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;margin:10px 0 0;color:#e0283c}
-.tires{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.tires label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
-.tires input,.tires select{font:16px Barlow,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
-.tout{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px}
-.tout b{font-variant-numeric:tabular-nums}
-.tune ol{margin:6px 0 0;padding-left:22px}.tune ol li{margin-bottom:8px}
-@media(max-width:600px){.tsheet td{display:block;border:0;padding:2px 0}.tsheet td:first-child{padding-top:12px;white-space:normal}.tsheet tr{border-bottom:1px solid var(--line);display:block;padding-bottom:10px}}
-@media(max-width:420px){.tabs{gap:2px;padding-left:4px;padding-right:4px}.tabs a{font-size:12px}}
 </style>
 </head>
 <body>
@@ -401,8 +380,6 @@ body{padding-bottom:84px}
 </main>
 
 <main class="view" id="v-garage" hidden></main>
-
-<main class="view" id="v-tune" hidden></main>
 
 <main class="view" id="v-doors" hidden>
 <h2 class="vt">Doors</h2>
@@ -456,7 +433,7 @@ body{padding-bottom:84px}
   </section>
   <section class="card">
     <h2>Connection log</h2>
-    <p class="note" style="margin-top:0">App version 7 · Dec 15</p>
+    <p class="note" style="margin-top:0">App version 6 · Dec 11</p>
     <p class="sub">Shows each step of connecting to the adapter. If it won't connect, screenshot this or copy it and send it to whoever is helping you.</p>
     <pre class="clog" id="clog">Nothing yet. Tap Connect at the top.</pre>
     <div class="row"><button id="clogcp">Copy log</button></div>
@@ -541,7 +518,7 @@ body{padding-bottom:84px}
  <p class="dhint" id="dhint"></p>
 </div>
 <div class="alert" id="alert" role="alert" hidden><i aria-hidden="true"></i><div><b id="alt"></b><span id="ald"></span></div><button id="algo">See</button><button id="alx" aria-label="Dismiss">✕</button></div>
-<nav class="tabs" aria-label="Sections"><a href="#truck" data-tab="truck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15V9l3-4h9l4 4h2v6h-2M7 15h8" /><circle cx="6" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg><span>Truck</span></a><a href="#health" data-tab="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M8 11h2l1-2 2 4 1-2h2"/></svg><span>Health</span><b class=badge id=badge></b></a><a href="#garage" data-tab="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg><span>Garage</span><b class="badge" id="gbadge"></b></a><a href="#tune" data-tab="tune"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14.5" r="1.4" fill="currentColor"/></svg><span>Tune</span></a><a href="#doors" data-tab="doors"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Doors</span></a><a href="#records" data-tab="records"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><span>Records</span><b class="recdot" id="recdot"></b></a><a href="#setup" data-tab="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><span>Set up</span></a></nav>
+<nav class="tabs" aria-label="Sections"><a href="#truck" data-tab="truck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15V9l3-4h9l4 4h2v6h-2M7 15h8" /><circle cx="6" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg><span>Truck</span></a><a href="#health" data-tab="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M8 11h2l1-2 2 4 1-2h2"/></svg><span>Health</span><b class=badge id=badge></b></a><a href="#garage" data-tab="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg><span>Garage</span><b class="badge" id="gbadge"></b></a><a href="#doors" data-tab="doors"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Doors</span></a><a href="#records" data-tab="records"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><span>Records</span><b class="recdot" id="recdot"></b></a><a href="#setup" data-tab="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><span>Set up</span></a></nav>
 
 <script>/**
  * @license
@@ -1632,7 +1609,7 @@ const S={
  stft2:{l:'Short trim, bank 2',p:'0108',u:'±',mn:-25,mx:25,hi:10,lo:-10},
  ltft2:{l:'Long trim, bank 2',p:'0109',u:'±',mn:-25,mx:25,hi:10,lo:-10},
  tft:{l:'Trans fluid temp',p:'221E1C',u:'t',mn:-40,mx:150,hi:120,n:'Ford-specific PID. Keep under 105 °C (220 °F) when towing'},
- gear:{l:'Gear (estimated)',u:'txt',n:'From speed ÷ rpm, tire size and axle ratio (set them under Tune)'},
+ gear:{l:'Gear (estimated)',u:'txt',n:'From speed ÷ rpm, 3.55 axle'},
  o2a:{l:'O2 sensor, bank 1',p:'0114',u:'V',mn:0,mx:1,n:'Should flick between 0.1 and 0.9 V'},
  o2b:{l:'O2 sensor, bank 2',p:'0118',u:'V',mn:0,mx:1},
  cat:{l:'Catalyst temp',p:'013C',u:'t',mn:0,mx:900},
@@ -1859,7 +1836,7 @@ Object.assign(FIX,{
 const AOK='explorer-alerts';let AO={snd:true,say:false};try{Object.assign(AO,JSON.parse(localStorage.getItem(AOK)||'{}'))}catch(e){}
 const F=(k,x)=>fmt(k,x).join(' ').replace(' °','°').trim(),num=x=>typeof x==='number'&&!isNaN(x);
 const last=(k,n)=>(hist[k]||[]).slice(-n),sdev=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
-const ratio=()=>{const mph=v.spd/1.609;return mph>3?v.rpm/(mph*tRevs()/60*tAxle()):0};
+const ratio=()=>{const mph=v.spd/1.609;return mph>3?v.rpm/(mph*684/60*3.55):0};
 // k: reading the alert is about · hold: seconds it must last before alerting · n: what normal looks like
 const RULES=[
  {id:'rev',z:'engine',k:'rpm',lv:'bad',hold:2,t:'Engine speed very high',n:'Under 5,200 rpm',
@@ -2013,8 +1990,8 @@ function drawChart(){const sv=$('csvg');if(!sv)return;const rs=sel.map(id=>recs.
 const cro=new ResizeObserver(()=>drawChart());cro.observe($('cmp'));
 loadRecs();
 // tabs, routed on the URL hash
-const VIEWS=['truck','health','garage','tune','doors','records','setup'];
-function go(t,push=true){if(!VIEWS.includes(t))t='truck';if(t==='garage'&&typeof renderGarage==='function')renderGarage();if(t==='tune'&&typeof renderTune==='function')renderTune();
+const VIEWS=['truck','health','garage','doors','records','setup'];
+function go(t,push=true){if(!VIEWS.includes(t))t='truck';if(t==='garage'&&typeof renderGarage==='function')renderGarage();
  VIEWS.forEach(x=>{$('v-'+x).hidden=x!==t;document.querySelector(`[data-tab=${x}]`).toggleAttribute('aria-current',x===t);if(x===t)document.querySelector(`[data-tab=${x}]`).setAttribute('aria-current','page')});
  if(push&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);window.scrollTo({top:0,behavior:still?'auto':'smooth'})}
 document.querySelectorAll('.tabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.tab)}));
@@ -2193,7 +2170,7 @@ async function readReady(){const b=await query('0101');if(!b||b.length<4)return;
  for(let i=0;i<8;i++)if(C&(1<<i)){tot++;if(!(D&(1<<i)))ok++}
  v.rdy=`${ok} of ${tot} ready`;if(mil!==wasMil||((A&0x7f)&&!dtc.length&&!L.codesRead)){L.codesRead=1;liveCodes(true)}else dtcs()}
 async function readTrans(){if(!L.can||L.unsup.has('tft'))return;await send('ATSH7E0');await readPID('tft');await send('ATSH7DF')}
-async function poll(){while(L.on){if(L.pull){for(const k of['rpm','tps','adv','maf']){if(!L.on)return;await readPID(k)}pullFeed();continue}if(L.fast){await readPID('spd');if(L.on)await readPID('rpm');continue}const z=[...Z.find(q=>q.id===zone).stats,...PR.pins].filter(k=>DEC[k]&&k!=='tft');
+async function poll(){while(L.on){if(L.fast){await readPID('spd');if(L.on)await readPID('rpm');continue}const z=[...Z.find(q=>q.id===zone).stats,...PR.pins].filter(k=>DEC[k]&&k!=='tft');
   const keys=[...new Set([...z,...CORE])];
   for(const k of keys){if(!L.on)return;await readPID(k)}
   if(L.on&&BG.length){const k=BG[L.bg++%BG.length];if(!keys.includes(k))await readPID(k)}
@@ -2202,13 +2179,13 @@ async function poll(){while(L.on){if(L.pull){for(const k of['rpm','tps','adv','m
   L.n++;if(!L.wr){L.on=false;return}}}
 function deriveLive(){if(!live)return;const mph=(v.spd??0)/1.609,eng=v.rpm>400;
  if(v.maf!==undefined)v.mpg=mph>2&&v.maf>0?Math.min(99,mph/(v.maf*0.0874)):0;
- if(v.rpm!==undefined&&v.spd!==undefined){let g=0;if(mph>3&&eng){const r=v.rpm/(mph*tRevs()/60*tAxle());let best=1e9;
+ if(v.rpm!==undefined&&v.spd!==undefined){let g=0;if(mph>3&&eng){const r=v.rpm/(mph*684/60*3.55);let best=1e9;
    [3.22,2.29,1.55,1,.71].forEach((x,i)=>{const d=Math.abs(r-x)/x;if(d<best&&d<.15){best=d;g=i+1}})}
   v.gear=g?['','1st','2nd','3rd','4th','5th'][g]:mph>3?'Shifting':'Park/Neutral'}
  if(v.volt!==undefined)v.chg=!eng?'Engine off':v.volt>=13.2?'Charging':'Not charging'}
 function resetData(){v={};for(const k in hist)delete hist[k];trip={s:0,idle:0,gal:0,mi:0};disp={};alertReset();tripStart()}
 async function obdConnect(){if(!navigator.bluetooth){toast('Bluetooth isn’t available here. Open this page in the Bluefy app.',6000);go('setup');return}
- setStatus('Pick adapter','busy');let stage='opening the device list';CLOG.length=0;clog('App version 7. Connect tapped. Browser: '+navigator.userAgent.slice(-60));
+ setStatus('Pick adapter','busy');let stage='opening the device list';CLOG.length=0;clog('App version 6. Connect tapped. Browser: '+navigator.userAgent.slice(-60));
  const cancelled=e=>e&&(e.name==='NotFoundError'||/cancel/i.test(errText(e)));
  try{let dev;
   try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SVCS})}
@@ -2242,7 +2219,7 @@ async function obdConnect(){if(!navigator.bluetooth){toast('Bluetooth isn’t av
   clog('Live.');readReady().then(()=>poll())}
  catch(e){if(cancelled(e)){clog('Device list closed without picking.');setStatus(live?'Live':'Offline',live?'live':'off');return}
   clog('FAILED while '+stage+': '+errText(e));toast('Couldn’t connect while '+stage+': '+errText(e)+'. Details: Set up › Connection log.',9000);obdDrop(true)}}
-function obdDrop(user){L.on=false;L.pull=false;const w=L.wait;L.wait=null;if(w)w('NOCONN');L.wr=null;
+function obdDrop(user){L.on=false;const w=L.wait;L.wait=null;if(w)w('NOCONN');L.wr=null;
  if(live){tripSave();live=false;T6.st='off';L.fast=false;resetData();drivePaint();dtc=[];mil=false;if(rec)toggleRec();document.querySelectorAll('#panel .st').forEach(el=>cancelAnimationFrame(el._raf));paint();dtcs()}
  setStatus('Offline','off');
  try{if(user&&L.dev&&L.dev.gatt.connected)L.dev.gatt.disconnect()}catch(e){}}
@@ -2263,7 +2240,7 @@ async function liveClear(){const b=$('clear');if(Date.now()-clrAsk>4000){clrAsk=
  if(/44/.test(lines(r,'04').join(''))){dtc=[];mil=false;dtcs();$('cnote').textContent='Codes cleared. The readiness monitors take a few days of mixed driving to come back.'}
  else $('cnote').textContent='The truck didn’t confirm. Clearing only works with the key ON and the engine off on some trucks; try that.'}
 $('clogcp').onclick=async()=>{const b=$('clogcp');try{await navigator.clipboard.writeText(CLOG.join('\n')||'empty');b.textContent='Copied'}catch(e){b.textContent='Copy failed: take a screenshot'}setTimeout(()=>b.textContent='Copy log',2500)};
-function tick(){if(live){deriveLive();record();recTick();paint();health();garageTick();drivePaint()}tuneTick()}
+function tick(){if(live){deriveLive();record();recTick();paint();health();garageTick();drivePaint()}}
 
 // ---- garage: odometer, maintenance, fuel log, trip history ----
 const GK='explorer-garage',G={odo:null,items:null,fuel:[],trips:[]};
@@ -2400,150 +2377,6 @@ $('dgrid').addEventListener('click',e=>{const b=e.target.closest('[data-dg]');if
  let j=DK.indexOf(cur);do{j=(j+1)%DK.length}while(PR.dash.includes(DK[j])&&DK[j]!==cur);PR.dash[i]=DK[j];savePR();driveUI()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drive').hidden)driveClose()});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&!$('drive').hidden&&navigator.wakeLock&&!wlk){try{wlk=await navigator.wakeLock.request('screen')}catch(e){}}});
-
-// ---- tune: ready check, full-throttle pull log, tune sheet for a tuner, tires and gears ----
-// This app only reads the truck. The tune itself is loaded with a tuner (SCT, HP Tuners); this page tells you what to put in it.
-const TD={goal:'daily',oct:87,tOld:'235/70R16',tNew:'',aOld:3.55,aNew:3.55,pulls:[]};
-PR.tune=Object.assign({},TD,PR.tune||{});if(!Array.isArray(PR.tune.pulls))PR.tune.pulls=[];
-const TU={pull:null,o2:[]};
-const tirePar=s=>{const m=String(s||'').toUpperCase().replace(/\s/g,'').match(/^(?:P|LT)?(\d{3})\/(\d{2})Z?R?(\d{2})/);if(m)return (+m[3])+2*(+m[1])*(+m[2])/100/25.4;
- const f=String(s||'').match(/^(\d{2}(?:\.\d)?)X\d+(?:\.\d+)?R?(\d{2})/i);return f?+f[1]:null};
-const revs=d=>63360/(Math.PI*d)*0.982; // tire turns per mile, loaded
-function tRevs(){const d=tirePar(PR.tune.tNew)||tirePar(PR.tune.tOld);return d?revs(d):684}
-function tAxle(){return+PR.tune.aNew||3.55}
-const GOALS={daily:['Daily','Smoother and a little better mileage'],street:['Street','Quicker throttle, firmer shifts, more pull up top'],tow:['Towing','Cooler transmission, holds gears, less hunting']};
-function sheet(){const g=PR.tune.goal,hi=PR.tune.oct>=91,r=[];
- const add=(a,c,w,skip)=>r.push({a,c,w,skip});
- add('Stock file','Read and save the stock tune before changing anything','It is your way back if anything feels wrong, and you need it at trade-in or for a warranty repair.');
- if(g==='daily'){
-  add('Converter lockup','Lock about 3–5 mph sooner in 4th and 5th at light throttle','Less slip means lower rpm on the highway and about 0.5–1 mpg.');
-  add('Light-throttle upshifts','About 150 rpm sooner under 25% throttle, never below 1,500 rpm after the shift','Gets into the efficient gears sooner without lugging the V6.');
-  add('Shift firmness','Line pressure +3 to 5%','A little firmer is easier on the 5R55S bands and servos than a slow, slipping shift.');
-  add('Spark timing','Leave stock','Stock timing is set for 87 octane, which is what you want to buy.',true);
-  add('Full-throttle fuel','Leave stock','No mileage to gain at full throttle.',true);
- }
- if(g==='street'){
-  add('Pedal response','First 30% of the pedal opens the throttle about 10% more','Feels quicker from a stop. Doesn’t add power, so keep it mild or it gets jumpy in traffic.');
-  add('Full-throttle shifts','Upshift at about 5,500–5,700 rpm, at least 200 rpm under the rev limiter','The 4.0L makes its peak power near 5,100 rpm and falls off after; stock shifts a bit early.');
-  add('Shift firmness','Line pressure +8 to 10% at high load, shorter shift time','Quicker shifts with less slip. Too firm gets harsh: back off if it bangs into 2nd.');
-  add('Full-throttle fuel','Command about 0.86 lambda (12.6:1) from stock’s richer setting; never leaner than 0.85','Stock runs extra rich for safety. This is still on the safe side.');
-  if(hi)add('Spark timing','+1.5 to 2° above 3,000 rpm at high load only','Needs 91 octane or higher every fill. Log a pull after: if timing drops suddenly, take it back out.');
-  else add('Spark timing','Leave stock on 87 octane','Adding timing on 87 invites knock. Choose 91+ above if you’ll always buy premium.',true);
- }
- if(g==='tow'){
-  add('Shift firmness','Line pressure +8 to 10% at high load','Less slip means less heat, the main thing that kills the 5R55S when towing.');
-  add('Converter lockup','Allow lockup in 3rd, and lock sooner at moderate throttle, above about 1,300 rpm','A locked converter makes almost no heat; an unlocked one under load makes a lot.');
-  add('Part-throttle shifts','Hold each gear about 200–300 rpm longer at 25–60% throttle','Stops it hunting between 4th and 5th on hills.');
-  add('Spark timing','Leave stock, or 1° less at high load if it pings on 87','Towing load is when knock happens.',PR.tune.oct<91?false:true);
-  add('Full-throttle fuel','Leave stock','Stock’s extra fuel keeps the engine cooler under a long pull.',true);
-  add('Watch','Keep trans temp under 105 °C (220 °F); add an external cooler if it climbs higher','The app shows trans temp under Transmission and alerts if it gets hot.');
- }
- const dO=tirePar(PR.tune.tOld),dN=tirePar(PR.tune.tNew),chT=dN&&dO&&Math.abs(dN-dO)>.1,chA=+PR.tune.aNew!==+PR.tune.aOld;
- if(chT||chA)add('Tires and axle',`${chT?`Tire: ${Math.round(revs(dN))} revs per mile (${dN.toFixed(1)} in tall)`:''}${chT&&chA?'; ':''}${chA?`axle ratio ${(+PR.tune.aNew).toFixed(2)}`:''}`,'Fixes the speedometer, odometer and shift points for your new size.');
- else add('Tires and axle','Leave stock unless you changed tire size or gears','Use Tires and gears below if you did.',true);
- add('Speed limiter','Leave stock, or raise only up to your tires’ speed rating','The letter after the load number on the sidewall: S is 112 mph, T is 118 mph.',true);
- add('Emissions','Keep the catalysts, oxygen sensors and every monitor turned on','Needed to pass inspection and required by law; a tuner should refuse to remove them.');
- return r}
-function readyChecks(){const c=[],w=(lv,t,d)=>c.push({lv,t,d});
- if(!live){w('wait','Connect to check your truck','Tap Connect, start the engine and drive until it is warm.');return c}
- const mis=dtc.filter(d=>/^P030/.test(d[0]));
- if(mil||dtc.length)w('bad',mis.length?'Misfire codes stored':'Fix the stored codes first',(mis.length?'A tune won’t fix a misfire and more timing makes it worse. Check plugs, wires and the coil pack. ':'')+'Codes: '+(dtc.map(d=>d[0]).join(', ')||'light is on')+'.');
- else w('ok','No codes, light off','');
- const warm=typeof v.ect==='number'&&v.ect>=80;
- if(!warm){w('wait','Warming up',`Coolant ${typeof v.ect==='number'?T(v.ect):'–'}. Fuel trims and oxygen sensors are only meaningful once it’s warm.`)}
- else{
-  for(const b of[1,2]){const s=v['stft'+b],l=v['ltft'+b];if(typeof s!=='number'||typeof l!=='number')continue;const tot=s+l,a=Math.abs(tot);
-   const why=tot>0?'running lean: usually a vacuum leak (upper intake gasket, PCV hose), a dirty MAF sensor or a weak fuel pump':'running rich: a leaking injector, high fuel pressure or a bad oxygen sensor';
-   w(a<=8?'ok':a<=15?'watch':'bad',`Fuel trim, bank ${b}: ${pc(tot)}`,a<=8?'Within ±8%, so the computer isn’t fighting a problem.':`It is ${why}. Fix it first; a tune built on bad trims comes out wrong.`)}
-  const o=TU.o2;if(o.length>=20){for(const[i,b]of[[1,1],[2,2]]){const xs=o.map(q=>q[i]).filter(x=>typeof x==='number');if(xs.length<20)continue;const rg=Math.max(...xs)-Math.min(...xs);
-   w(rg>=.5?'ok':'watch',`Oxygen sensor, bank ${b}`,rg>=.5?'Switching rich and lean as it should.':`Only moved ${rg.toFixed(2)} V in 30 seconds. At a steady 2,000 rpm it should swing 0.1–0.9 V; a lazy sensor throws the fuel off.`)}}
-  else w('wait','Oxygen sensors','Watching for 30 seconds…')}
- if(typeof v.volt==='number'&&v.rpm>400)w(v.volt>=13.2&&v.volt<=15?'ok':'watch',`Charging: ${v.volt.toFixed(1)} V`,v.volt>=13.2&&v.volt<=15?'Ignition and sensors get steady power.':'Should be 13.8–14.7 V running. Low voltage weakens the spark.');
- if(typeof v.tft==='number')w(v.tft<105?'ok':v.tft<120?'watch':'bad',`Trans temp: ${T(v.tft)}`,v.tft<105?'Fine.':'Let it cool and check the fluid level and condition before firmer shift settings.');
- if(v.rdy)w('ok','Emissions monitors: '+v.rdy,'After loading a tune they reset and come back after a few days of driving.');
- return c}
-const ckHTML=c=>c.map(x=>`<li class="ck lv-${x.lv}"><i></i><div><b>${esc(x.t)}</b>${x.d?`<span>${esc(x.d)}</span>`:''}</div></li>`).join('');
-function readyVerdict(c){const w=c.reduce((a,x)=>RANK[x.lv]>RANK[a]?x.lv:a,'ok');
- return{lv:w,t:!live?'Not connected':w==='bad'?'Fix these first':w==='watch'?'Almost: check these':w==='wait'?'Still checking':'Ready to tune'}}
-function paintReady(){const el=$('tready');if(!el)return;const c=readyChecks(),vd=readyVerdict(c);
- $('tverd').className='verdict lv-'+vd.lv;$('tverd').textContent=vd.t;el.innerHTML=ckHTML(c)}
-// full-throttle pull: read only rpm, throttle, timing and air flow, as fast as the adapter allows
-function pullStart(){if(!live)return toast('Connect to your truck first.');if(L.fast)return toast('Close the 0–60 timer first.');
- TU.pull={t0:performance.now(),s:[]};L.pull=true;renderTune()}
-function pullFeed(){const p=TU.pull;if(!p)return;const t=performance.now()-p.t0;
- p.s.push({t,rpm:v.rpm,tps:v.tps,adv:v.adv,maf:v.maf,spd:v.spd});
- if(t>45000)return pullStop();const el=$('pbig');if(el)el.textContent=(t/1000).toFixed(0)+' s · '+(typeof v.rpm==='number'?nf(v.rpm)+' rpm':'–')}
-function pullAbort(){L.pull=false;TU.pull=null}
-function pullStop(){const p=TU.pull;L.pull=false;TU.pull=null;if(!p)return;const res=pullCheck(p.s);
- if(res.ok){PR.tune.pulls.unshift(res);PR.tune.pulls=PR.tune.pulls.slice(0,6);savePR()}else toast(res.msg,7000);renderTune()}
-function pullCheck(s){const w=s.filter(x=>x.tps>=80&&x.rpm>1500);
- if(w.length<5)return{ok:false,msg:s.some(x=>typeof x.tps==='number')?'No full-throttle stretch found. Press the pedal all the way down for at least 3 seconds.':'The truck didn’t report throttle position, so the pull couldn’t be read.'};
- const mx=k=>Math.max(...w.map(x=>x[k]).filter(x=>typeof x==='number')),hiR=w.filter(x=>x.rpm>=3000&&typeof x.adv==='number');
- let dips=0;for(let i=1;i<w.length;i++){const a=w[i-1],b=w[i];if(typeof a.adv==='number'&&typeof b.adv==='number'&&b.t-a.t<1500&&b.rpm>=a.rpm-50&&a.adv-b.adv>=4)dips++}
- const maf=mx('maf');return{ok:true,at:Date.now(),oct:PR.tune.oct,maf:isFinite(maf)?maf:null,rpm:mx('rpm'),adv:hiR.length?hiR.reduce((q,x)=>q+x.adv,0)/hiR.length:null,dips,dur:(w[w.length-1].t-w[0].t)/1000}}
-function pullHTML(p){if(!p)return'';const hp=p.maf?Math.round(p.maf*1.3):null;
- return`<div class="pres"><div><b>${p.maf?nf(p.maf,1):'–'}<small style="font-size:14px"> g/s</small></b><span>peak air flow${hp?` · about ${hp} hp`:''}</span></div><div><b>${nf(p.rpm)}</b><span>top rpm</span></div><div><b>${p.adv!=null?nf(p.adv,1)+'°':'–'}</b><span>average timing above 3,000 rpm</span></div></div>
- <ul class="cks" style="margin-top:10px">${ckHTML([p.dips?{lv:p.dips>2?'bad':'watch',t:`Timing dropped suddenly ${p.dips} time${p.dips>1?'s':''}`,d:'That is usually the knock sensor pulling timing. Use better fuel, or take timing back out of the tune.'}:{lv:'ok',t:'No sudden timing drops',d:'No sign of knock during the pull.'}])}</ul>`}
-function renderTune(){const el=$('v-tune');if(!el)return;const P0=PR.tune,rows=sheet(),pl=P0.pulls;
- const dO=tirePar(P0.tOld),dN=tirePar(P0.tNew);
- el.innerHTML=`<h2 class="vt">Tune</h2><div class="tgrid tune">
- <section class="card"><h2>Ready to tune?</h2><p class="sub">A tune only works on a healthy engine. Drive until warm and this checks the readings a tuner looks at first.</p>
-  <div class="verdict" id="tverd"></div><ul class="cks" id="tready"></ul></section>
- <section class="card"><h2>Log a full-throttle pull</h2><p class="sub">Shows peak air flow and whether timing drops from knock. Do one before and one after loading a tune to see what changed.</p>
-  ${TU.pull?`<div class="pbig" id="pbig">0 s</div><p class="sub" style="margin:4px 0 0">Recording. Floor it, then tap Stop.</p><div class="row"><button class="pri" id="pstop">Stop</button><button id="pcancel">Cancel</button></div>`
-  :`<ol><li>Warm engine, a passenger holding the phone, and an empty road where it’s safe and legal.</li><li>Tap Start, roll at about 20 mph, then press the pedal to the floor until about 60 mph.</li><li>Ease off and tap Stop.</li></ol><div class="row"><button class="pri" id="pstart">Start</button></div>`}
-  ${pl.length?`<h3 style="margin:16px 0 0;font:600 20px 'Barlow Condensed',sans-serif">Last pull · ${new Date(pl[0].at).toLocaleDateString([],{month:'short',day:'numeric'})}${pl[0].oct?` · ${pl[0].oct>=91?'91+':'87'} octane`:''}</h3>${pullHTML(pl[0])}
-   ${pl.length>1?`<table class="rt"><thead><tr><th>Date</th><th>Air flow</th><th>Timing</th><th>Drops</th></tr></thead><tbody>${pl.map(p=>`<tr><td>${new Date(p.at).toLocaleDateString([],{month:'short',day:'numeric'})}</td><td>${p.maf?nf(p.maf,1)+' g/s':'–'}</td><td>${p.adv!=null?nf(p.adv,1)+'°':'–'}</td><td>${p.dips}</td></tr>`).join('')}</tbody></table>`:''}
-   <div class="row"><button class="sm" id="pclear">Clear pulls</button></div>`:''}
-  <p class="note">Horsepower is a rough rule of thumb (air flow × 1.3) at the crank, good for comparing your own pulls, not for bragging.</p></section>
- <section class="card wide"><h2>Your tune sheet</h2><p class="sub">2006 Explorer XLT 4.0L SOHC V6 and 5R55S automatic. Pick what you want and enter these changes with a tuner, or hand the sheet to a tuning shop.</p>
-  <div class="opt"><span>Goal</span><div class="opts">${Object.entries(GOALS).map(([k,x])=>`<button data-tgoal="${k}" aria-pressed="${P0.goal===k}">${x[0]}</button>`).join('')}</div></div>
-  <div class="opt"><span>Fuel you buy</span><div class="opts"><button data-toct="87" aria-pressed="${P0.oct<91}">87 regular</button><button data-toct="91" aria-pressed="${P0.oct>=91}">91+ premium</button></div></div>
-  <p class="sub" style="margin:12px 0 4px">${GOALS[P0.goal][1]}.</p>
-  <div class="scroll"><table class="tsheet"><tbody>${rows.map(x=>`<tr class="${x.skip?'skip':''}"><td>${esc(x.a)}</td><td>${esc(x.c)}<span>${esc(x.w)}</span></td></tr>`).join('')}</tbody></table></div>
-  <div class="row"><button class="pri" id="tcopy">Copy tune sheet</button>${navigator.share?'<button id="tshare">Share</button>':''}</div>
-  <p class="note">These are starting points within what a 2006 4.0L handles safely, not a finished file: every Explorer’s stock tune is a little different, so the tuner applies them to yours. A stock 4.0L gains roughly 5–15 hp from a tune; most of what you feel is the throttle and shifts.</p></section>
- <section class="card"><h2>Tires and gears</h2><p class="sub">Changed tire size or axle gears? Your speedometer and shift points are off until the tune knows.</p>
-  <div class="tires"><label>Stock tire<input id="t-old" value="${esc(P0.tOld)}" placeholder="235/70R16"></label><label>Your tire now<input id="t-new" value="${esc(P0.tNew)}" placeholder="for example 245/75R16"></label>
-  <label>Stock axle<select id="a-old">${[3.55,3.73,4.10].map(a=>`<option${+P0.aOld===a?' selected':''}>${a.toFixed(2)}</option>`).join('')}</select></label>
-  <label>Axle now<select id="a-new">${[3.55,3.73,4.10,4.56].map(a=>`<option${+P0.aNew===a?' selected':''}>${a.toFixed(2)}</option>`).join('')}</select></label></div>
-  <div class="tout" id="tout"></div>
-  <p class="note">The tire size is on the sidewall; the axle ratio is on the tag on the rear axle cover or in the Axle code on the driver door sticker. The app uses these for its gear readout too.</p></section>
- <section class="card"><h2>How to load it</h2>
-  <ol><li><b>Get a tuner</b> that supports the 2006 Explorer 4.0L: a handheld such as an SCT or a laptop cable such as HP Tuners. Many come with a tuner who builds the file for you from this sheet.</li>
-  <li><b>Save the stock file</b> first. Most handhelds do this on the first read.</li>
-  <li><b>Load the tune</b> with the battery strong (on a charger if you can), the key on, the engine off, and every accessory off. Don’t unplug it midway.</li>
-  <li><b>Drive it gently for 20 miles</b> so it relearns, then check Ready to tune? again and log a pull to compare.</li></ol>
-  <p class="note">This app reads the truck through your Bluetooth adapter. That adapter can’t write a tune, so loading needs the tuner’s own cable.</p></section>
- </div>`;
- paintReady();tireOut()}
-function tireOut(){const el=$('tout');if(!el)return;const P0=PR.tune,dO=tirePar(P0.tOld),dN=tirePar(P0.tNew)||dO;
- if(!dO){el.innerHTML='Type the stock tire size like 235/70R16.';return}
- if(P0.tNew&&!tirePar(P0.tNew)){el.innerHTML='Type your tire size like 245/75R16, or 31x10.5R15.';return}
- const f=(dN/dO)*(+P0.aOld/ +P0.aNew),real=60*f,err=(f-1)*100;
- el.innerHTML=Math.abs(err)<.5?`Your speedometer should be right. Tire: <b>${dN.toFixed(1)} in</b> tall, <b>${Math.round(revs(dN))}</b> revs per mile.`
-  :`When the speedometer shows 60 mph you’re really going <b>${real.toFixed(1)} mph</b> (${err>0?'+':''}${err.toFixed(1)}%).<br>Enter in the tune: tire <b>${Math.round(revs(dN))}</b> revs per mile (${dN.toFixed(1)} in tall)${+P0.aNew!==+P0.aOld?`, axle <b>${(+P0.aNew).toFixed(2)}</b>`:''}.`}
-function tuneText(){const g=PR.tune.goal;const o=['Tune sheet: 2006 Ford Explorer XLT, 4.0L SOHC V6, 5R55S automatic','Goal: '+GOALS[g][0]+' ('+GOALS[g][1].toLowerCase()+'). Fuel: '+(PR.tune.oct>=91?'91+ octane':'87 octane')+'.'];
- if(G.odo!=null)o.push(`Odometer: about ${nf(toD(G.odo))} ${dU()}`);o.push('');
- sheet().forEach(x=>o.push(`- ${x.a}: ${x.c}. ${x.w}`));
- const p=PR.tune.pulls[0];if(p)o.push('',`Last full-throttle pull (${new Date(p.at).toLocaleDateString()}): peak air flow ${p.maf?nf(p.maf,1)+' g/s':'n/a'}, top ${nf(p.rpm)} rpm, timing above 3,000 rpm ${p.adv!=null?nf(p.adv,1)+'°':'n/a'}, sudden timing drops: ${p.dips}.`);
- if(live){const c=readyChecks().filter(x=>x.lv!=='wait');if(c.length){o.push('','Health check from Explorer OBD:');c.forEach(x=>o.push(`- ${x.t}${x.lv==='ok'?'':' (needs attention)'}`))}}
- o.push('','Starting points, to apply to this truck’s own stock file. Keep all emissions equipment and monitors on.');return o.join('\n')}
-document.addEventListener('click',async e=>{const b=e.target.closest('#v-tune button');if(!b)return;const d=b.dataset;
- if(d.tgoal){PR.tune.goal=d.tgoal;savePR();renderTune()}
- else if(d.toct){PR.tune.oct=+d.toct;savePR();renderTune()}
- else if(b.id==='pstart')pullStart();
- else if(b.id==='pstop')pullStop();
- else if(b.id==='pcancel'){pullAbort();renderTune()}
- else if(b.id==='pclear'){if(d.sure){PR.tune.pulls=[];savePR();renderTune()}else{d.sure=1;b.textContent='Tap again to clear'}}
- else if(b.id==='tcopy'){try{await navigator.clipboard.writeText(tuneText());toast('Tune sheet copied.')}catch(x){toast('Couldn’t copy here. Try Share instead.')}}
- else if(b.id==='tshare'){navigator.share({title:'Explorer tune sheet',text:tuneText()}).catch(()=>{})}});
-document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#v-tune .tires'))return;
- const m={'t-old':'tOld','t-new':'tNew','a-old':'aOld','a-new':'aNew'}[t.id];if(!m)return;PR.tune[m]=/^a-/.test(t.id)?+t.value:t.value.trim().slice(0,24);savePR();tireOut()});
-document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#v-tune .tires'))renderTune()});
-function tuneTick(){if(live&&(typeof v.o2a==='number'||typeof v.o2b==='number')){const n=Date.now();TU.o2.push([n,v.o2a,v.o2b]);while(TU.o2.length&&n-TU.o2[0][0]>30000)TU.o2.shift()}
- if(!live){TU.o2.length=0;if(TU.pull){pullAbort();renderTune()}}
- if(!$('v-tune').hidden&&!TU.pull)paintReady()}
 
 pinsUI();paint();dtcs();renderGarage();pick('engine');go(location.hash.slice(1)||'truck',false);setInterval(tick,1000);
 }
