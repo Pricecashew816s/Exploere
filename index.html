@@ -178,6 +178,28 @@ body{font-size:calc(16px*var(--k))}
 .tlist li{border-bottom:1px solid var(--line);padding-bottom:8px}
 .tlist span{display:block;font-size:14px;color:var(--mute)}
 .flist li.none,.tlist li.none{display:block;color:var(--mute);border:0}
+.hhist{margin-top:14px}
+.hhl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.hh{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.hh p{margin:8px 0 0;font-size:15px}
+.hhh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.hhh i{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--warn)}
+.hh.lv-bad .hhh i{background:var(--red)}
+.hh.fixed .hhh i{background:var(--ok)}
+.hhh b{display:block;font-size:17px;line-height:1.3}
+.hhh span{display:block;font-size:13.5px;color:var(--mute)}
+.hs2{color:var(--mute)}
+.hs2 b{color:var(--ink);font-weight:600}
+.why{margin-top:10px;background:var(--bg);border-radius:12px;padding:10px 12px}
+.why p{margin:4px 0 6px}
+.why ol{margin:4px 0 0;padding-left:20px;font-size:15px}
+.hback{color:var(--red);font-weight:600}
+.hok{color:var(--ok);font-weight:600}
+.hh .fix{margin-top:10px}
+.hh .row{margin-top:10px}
+.hh .row button{min-height:40px;font-size:15px}
+.hfixed summary{font-weight:600;cursor:pointer;min-height:32px;color:var(--mute)}
+.hhl li.none{color:var(--mute)}
 #reptxt{width:100%;min-height:220px;font:14px/1.45 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);margin-top:10px}
 .alert{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 10px 12px 14px;border-radius:16px;z-index:60;box-shadow:0 10px 28px rgba(0,0,0,.28);animation:drop .35s cubic-bezier(.2,.9,.3,1.2)}
 .alert[hidden]{display:none}
@@ -377,6 +399,12 @@ body{padding-bottom:84px}
     <p class="note" id="cnote">Clearing codes turns off the light and resets the emissions readiness monitors. Do it after a repair, not before an inspection.</p>
   </section>
 </div>
+<section class="card hhist">
+  <h2>Problem history<small class="gb" id="hhcount"></small></h2>
+  <p class="sub">Every problem found while you’re connected is saved here: when it happened, what the truck was doing, and what most likely caused it. Mark it fixed after a repair; if it comes back, you’ll see it here.</p>
+  <ul class="hhl" id="hhlist"></ul>
+  <div class="row"><button id="hhclear" hidden>Clear history</button></div>
+</section>
 </main>
 
 <main class="view" id="v-garage" hidden></main>
@@ -433,7 +461,7 @@ body{padding-bottom:84px}
   </section>
   <section class="card">
     <h2>Connection log</h2>
-    <p class="note" style="margin-top:0">App version 6 · Dec 11</p>
+    <p class="note" style="margin-top:0">App version 7 · Dec 15</p>
     <p class="sub">Shows each step of connecting to the adapter. If it won't connect, screenshot this or copy it and send it to whoever is helping you.</p>
     <pre class="clog" id="clog">Nothing yet. Tap Connect at the top.</pre>
     <div class="row"><button id="clogcp">Copy log</button></div>
@@ -1991,7 +2019,7 @@ const cro=new ResizeObserver(()=>drawChart());cro.observe($('cmp'));
 loadRecs();
 // tabs, routed on the URL hash
 const VIEWS=['truck','health','garage','doors','records','setup'];
-function go(t,push=true){if(!VIEWS.includes(t))t='truck';if(t==='garage'&&typeof renderGarage==='function')renderGarage();
+function go(t,push=true){if(!VIEWS.includes(t))t='truck';if(t==='garage'&&typeof renderGarage==='function')renderGarage();if(t==='health'&&typeof renderHH==='function')renderHH();
  VIEWS.forEach(x=>{$('v-'+x).hidden=x!==t;document.querySelector(`[data-tab=${x}]`).toggleAttribute('aria-current',x===t);if(x===t)document.querySelector(`[data-tab=${x}]`).setAttribute('aria-current','page')});
  if(push&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);window.scrollTo({top:0,behavior:still?'auto':'smooth'})}
 document.querySelectorAll('.tabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.tab)}));
@@ -2185,7 +2213,7 @@ function deriveLive(){if(!live)return;const mph=(v.spd??0)/1.609,eng=v.rpm>400;
  if(v.volt!==undefined)v.chg=!eng?'Engine off':v.volt>=13.2?'Charging':'Not charging'}
 function resetData(){v={};for(const k in hist)delete hist[k];trip={s:0,idle:0,gal:0,mi:0};disp={};alertReset();tripStart()}
 async function obdConnect(){if(!navigator.bluetooth){toast('Bluetooth isn’t available here. Open this page in the Bluefy app.',6000);go('setup');return}
- setStatus('Pick adapter','busy');let stage='opening the device list';CLOG.length=0;clog('App version 6. Connect tapped. Browser: '+navigator.userAgent.slice(-60));
+ setStatus('Pick adapter','busy');let stage='opening the device list';CLOG.length=0;clog('App version 7. Connect tapped. Browser: '+navigator.userAgent.slice(-60));
  const cancelled=e=>e&&(e.name==='NotFoundError'||/cancel/i.test(errText(e)));
  try{let dev;
   try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SVCS})}
@@ -2240,7 +2268,7 @@ async function liveClear(){const b=$('clear');if(Date.now()-clrAsk>4000){clrAsk=
  if(/44/.test(lines(r,'04').join(''))){dtc=[];mil=false;dtcs();$('cnote').textContent='Codes cleared. The readiness monitors take a few days of mixed driving to come back.'}
  else $('cnote').textContent='The truck didn’t confirm. Clearing only works with the key ON and the engine off on some trucks; try that.'}
 $('clogcp').onclick=async()=>{const b=$('clogcp');try{await navigator.clipboard.writeText(CLOG.join('\n')||'empty');b.textContent='Copied'}catch(e){b.textContent='Copy failed: take a screenshot'}setTimeout(()=>b.textContent='Copy log',2500)};
-function tick(){if(live){deriveLive();record();recTick();paint();health();garageTick();drivePaint()}}
+function tick(){if(live){deriveLive();record();recTick();paint();health();hlogTick();garageTick();drivePaint()}}
 
 // ---- garage: odometer, maintenance, fuel log, trip history ----
 const GK='explorer-garage',G={odo:null,items:null,fuel:[],trips:[]};
@@ -2325,7 +2353,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#v-garage button
  else return;renderGarage()});
 function garageTick(){if(!live)return;const dm=trip.mi-lastMi;lastMi=trip.mi;if(dm>0&&dm<1&&G.odo!=null){G.odo+=dm;const o=$('odo');if(o)o.textContent=nf(toD(G.odo))+' '+dU()}
  if(v.spd>TS.maxSpd)TS.maxSpd=v.spd;if(v.rpm>TS.maxRpm)TS.maxRpm=v.rpm;if(v.ect>TS.maxEct)TS.maxEct=v.ect;if(trip.s%30===0)saveG()}
-function tripSave(){if(trip.mi>0.1||trip.s>120){G.trips.unshift({at:TS.start,dur:trip.s,mi:trip.mi,gal:trip.gal,idle:trip.s?trip.idle/trip.s:0,maxSpd:TS.maxSpd,maxRpm:TS.maxRpm,maxEct:TS.maxEct,al:AL.log.filter(a=>a.id!=='test').length});G.trips=G.trips.slice(0,100)}saveG();renderGarage()}
+function tripSave(){saveH();if(trip.mi>0.1||trip.s>120){G.trips.unshift({at:TS.start,dur:trip.s,mi:trip.mi,gal:trip.gal,idle:trip.s?trip.idle/trip.s:0,maxSpd:TS.maxSpd,maxRpm:TS.maxRpm,maxEct:TS.maxEct,al:AL.log.filter(a=>a.id!=='test').length});G.trips=G.trips.slice(0,100)}saveG();renderGarage()}
 function tripStart(){TS={start:Date.now(),maxSpd:0,maxRpm:0,maxEct:-99};lastMi=0}
 
 // ---- report for a mechanic ----
@@ -2337,6 +2365,7 @@ function report(){const o=[],k2=k=>typeof v[k]==='number'?fmt(k,v[k]).join(' ').
  const pr=lastR.filter(c=>c.lv==='bad'||c.lv==='watch');if(pr.length){o.push('','Problems the app found:');pr.forEach(c=>o.push(`- ${c.t}. ${c.d}`))}
  const al=AL.log.filter(a=>a.id!=='test');if(al.length){o.push('','Alerts this drive:');al.slice(0,10).forEach(a=>o.push(`- ${new Date(a.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} ${a.t}. ${a.d}`))}
  if(live){o.push('','Readings when this was made:');['rpm','spd','ect','iat','volt','maf','load','stft1','ltft1','stft2','ltft2','o2a','o2b','tft'].forEach(k=>{const x=k2(k);if(x)o.push(`- ${S[k].l}: ${x}`)})}
+ const hp=H.filter(e=>!e.fixedAt);if(hp.length){o.push('','Problem history (not fixed yet):');hp.slice(0,12).forEach(e=>{o.push(`- ${e.t}. First seen ${when(e.first)}, on ${e.drives} drive${e.drives>1?'s':''}.${e.back?' Came back after a repair.':''}`);const sl=snapLine(e.snap||{});if(sl)o.push(`  Readings then: ${sl}`);if(e.why)o.push(`  Likely cause: ${e.why}`)})}
  const md=G.items.map(it=>({it,d:due(it)})).filter(x=>x.d.st==='over');if(md.length){o.push('','Maintenance overdue:');md.forEach(x=>o.push(`- ${x.it.name} (${x.d.txt})`))}
  return o.join('\n')}
 $('repbtn').onclick=()=>{$('reptxt').value=report();$('repbox').hidden=false;$('repshare').hidden=!navigator.share};
@@ -2378,7 +2407,75 @@ $('dgrid').addEventListener('click',e=>{const b=e.target.closest('[data-dg]');if
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drive').hidden)driveClose()});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&!$('drive').hidden&&navigator.wakeLock&&!wlk){try{wlk=await navigator.wakeLock.request('screen')}catch(e){}}});
 
-pinsUI();paint();dtcs();renderGarage();pick('engine');go(location.hash.slice(1)||'truck',false);setInterval(tick,1000);
+// ---- problem history: every problem the health check finds is kept, with readings and likely cause ----
+const HK='explorer-health';let H=[];try{H=JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){}
+const saveH=()=>{try{localStorage.setItem(HK,JSON.stringify(H))}catch(e){}};
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+function rows(keys){if(!keys.every(k=>hist[k]))return[];const n=Math.min(...keys.map(k=>hist[k].length)),r=[];
+ for(let i=1;i<=n;i++){const o={};keys.forEach(k=>o[k]=hist[k][hist[k].length-i]);r.push(o)}return r}
+// works out the most likely cause from how the readings behaved, where the pattern tells causes apart
+function diagnose(f){
+ if(f==='lean_both'||f==='lean_bank'||f==='rich_bank'){const R=rows(['spd','stft1','ltft1','stft2','ltft2']);if(R.length<10)return'';
+  const tr=o=>(o.stft1+o.ltft1+o.stft2+o.ltft2)/2,idle=R.filter(o=>o.spd<1).map(tr),cr=R.filter(o=>o.spd>50).map(tr);
+  if(f!=='rich_bank'&&idle.length>=5&&cr.length>=5){const a=mean(idle),b=mean(cr);
+   if(a-b>4)return`It ran leaner at idle (${pc(a)}) than at speed (${pc(b)}). That pattern points to a vacuum leak: leaked air matters most when little air is flowing.`;
+   if(b-a>4)return`It ran leaner at speed (${pc(b)}) than at idle (${pc(a)}). That pattern points to fuel delivery (a weak pump or clogged filter) or a dirty MAF sensor.`;
+   return`About as lean at idle as at speed, which points to the MAF sensor reading low. Cleaning it is the cheap first try.`}
+  if(f!=='rich_bank'&&idle.length>=5)return'Seen while idling. Drive at a steady 50+ mph for a few minutes and the app can tell a vacuum leak from a fuel problem.';
+  return''}
+ if(f==='hot'){const R=rows(['spd','ect']),sl=R.filter(o=>o.spd<15).map(o=>o.ect),fa=R.filter(o=>o.spd>60).map(o=>o.ect);
+  if(sl.length>=5&&fa.length>=5){const a=mean(sl),b=mean(fa);
+   if(a-b>3)return`Hotter when slow or stopped (${T(a)}) than at speed (${T(b)}). Moving air fixes it, so the fan clutch is the prime suspect.`;
+   if(b-a>3)return`Hotter at speed (${T(b)}) than when slow (${T(a)}). That points to the radiator, water pump or low coolant rather than the fan.`}
+  return sl.length>=5?'Seen while slow or stopped. If it only runs hot in traffic, suspect the fan clutch first.':''}
+ if(f==='nocharge'){const R=rows(['rpm','volt']),lo=R.filter(o=>o.rpm>400&&o.rpm<1000).map(o=>o.volt),hi=R.filter(o=>o.rpm>1800).map(o=>o.volt);
+  if(lo.length>=3&&hi.length>=3){const a=mean(lo),b=mean(hi);
+   if(b-a>.5&&b>=13.4)return`Low at idle (${a.toFixed(1)} V) but fine at higher rpm (${b.toFixed(1)} V): a slipping belt or an alternator that’s weak at low speed.`;
+   if(b<13)return`Low at every engine speed (${b.toFixed(1)} V even at higher rpm): the alternator or its wiring, not the belt.`}
+  return''}
+ if(f==='slip')return v.gear&&v.gear!=='Park/Neutral'?`It happened around ${v.gear}${typeof v.tft==='number'?` with the fluid at ${T(v.tft)}`:''}${v.tps>40?', under hard throttle':''}.`:'';
+ if(f==='trans')return v.load>60?'Seen under heavy load: towing, hills or hard acceleration.':'Seen without heavy load, so check the fluid level and the cooler lines.';
+ if(f==='idle_bad')return typeof v.ect==='number'&&v.ect<70?'Seen while the engine was still cold; a fast cold idle is normal, so watch whether it happens when warm.':'';
+ if(f==='o2_lazy')return v.cat>700?'The catalyst was very hot at the same time, which can mean the engine is misfiring.':'';
+ return''}
+const snapK=['rpm','spd','load','ect','iat','volt','maf','tft','o2a','o2b'];
+function snap(){const o={};snapK.forEach(k=>{if(typeof v[k]==='number')o[k]=+v[k].toFixed(2)});
+ [1,2].forEach(b=>{if(typeof v['stft'+b]==='number'&&typeof v['ltft'+b]==='number')o['t'+b]=+(v['stft'+b]+v['ltft'+b]).toFixed(1)});if(v.gear)o.gear=v.gear;return o}
+function hlogTick(){if(!live)return;const now=Date.now();let ch=false;
+ for(const c of lastR){if((c.lv!=='bad'&&c.lv!=='watch')||c.z==='test')continue;const key=c.z+'|'+c.t.replace(/\d+(\.\d+)?/g,'#');
+  let ev=H.find(e=>e.key===key&&!e.fixedAt);
+  if(!ev){const prev=H.find(e=>e.key===key&&e.fixedAt);
+   ev={id:'h'+now+Math.random().toString(36).slice(2,6),key,z:c.z,lv:c.lv,t:c.t,d:c.d,f:c.f||'',first:now,last:now,secs:0,drives:1,drive:TS.start,snap:snap(),codes:dtc.map(x=>x[0]),why:'',fixedAt:null,back:prev?prev.fixedAt:null};
+   H.unshift(ev);ch=true}
+  else{if(ev.drive!==TS.start){ev.drives++;ev.drive=TS.start;ch=true}ev.last=now;ev.secs++;ev.t=c.t;ev.d=c.d;if(dtc.length)ev.codes=dtc.map(x=>x[0]);
+   if(RANK[c.lv]>RANK[ev.lv]){ev.lv=c.lv;ev.snap=snap();ch=true}}
+}
+ // keep working out the cause for this drive's problems, even after they ease off (e.g. lean at idle, fine at speed)
+ for(const ev of H){if(ev.fixedAt||ev.drive!==TS.start)continue;const w=diagnose(ev.f);if(w&&w!==ev.why&&(!ev.why||/^Seen /.test(ev.why)||!/^Seen /.test(w))){ev.why=w;ch=true}}
+ if(H.length>200)H.length=200;if(ch||trip.s%15===0)saveH();if(ch&&!$('v-health').hidden)renderHH()}
+const ago=t=>{const s=(Date.now()-t)/1000;return s<90?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'};
+function snapLine(sn){const p=[];const add=(k,x)=>p.push(`${S[k].l.replace(/, bank (\d)/,' $1')} ${fmt(k,x).join(' ').replace(' °','°').trim()}`);
+ ['spd','rpm','load','ect','volt','maf','tft','iat'].forEach(k=>{if(sn[k]!==undefined)add(k,sn[k])});
+ [1,2].forEach(b=>{if(sn['t'+b]!==undefined)p.push(`bank ${b} fuel trim ${pc(sn['t'+b])}`)});if(sn.gear)p.push(sn.gear);return p.join(' · ')}
+let hhAsk=null;
+function renderHH(){const el=$('hhlist');if(!el)return;const open=H.filter(e=>!e.fixedAt).sort((a,b)=>b.last-a.last),fixed=H.filter(e=>e.fixedAt).sort((a,b)=>b.fixedAt-a.fixedAt);
+ const item=e=>{const fx=FIX[e.f],sl=snapLine(e.snap||{});return`<li class="hh lv-${e.lv}${e.fixedAt?' fixed':''}">
+  <div class="hhh"><i></i><div><b>${e.t}</b><span>${LBL[e.z]||''} · first seen ${when(e.first)}${e.last-e.first>60000?` · last seen ${ago(e.last)}`:''} · ${e.drives} drive${e.drives>1?'s':''}${e.secs>60?` · about ${Math.round(e.secs/60)} min in all`:''}</span></div></div>
+  ${e.back?`<p class="hback">This came back after you marked it fixed on ${dshow(e.back)}.</p>`:''}${e.fixedAt?`<p class="hok">Marked fixed ${dshow(e.fixedAt)}.</p>`:''}
+  <p>${e.d}</p>${sl?`<p class="hs2"><b>Readings at the time:</b> ${sl}</p>`:''}${e.codes&&e.codes.length?`<p class="hs2"><b>Codes at the time:</b> ${e.codes.join(', ')}</p>`:''}
+  ${e.why||fx?`<div class="why"><b>What likely caused it</b>${e.why?`<p>${e.why}</p>`:''}${fx?`<ol>${fx.causes.slice(0,3).map(x=>`<li>${x}</li>`).join('')}</ol>`:''}</div>`:''}
+  ${fx&&!e.fixedAt?`<details class="fix"><summary>How to fix<small>${fx.difficulty}</small></summary><div class="fixb"><h4>What to do</h4><ol>${fx.steps.map(x=>`<li>${x}</li>`).join('')}</ol>${fx.parts.length?`<h4>Parts and rough prices</h4><div class="parts">${fx.parts.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>`:''}${fx.safety?`<div class="safe"><b>Safety:</b> ${fx.safety}</div>`:''}</div></details>`:''}
+  <div class="row">${e.fixedAt?'':`<button data-hfix="${e.id}">Mark fixed</button>`}<button data-hdel="${e.id}">${hhAsk===e.id?'Tap again to delete':'Delete'}</button></div></li>`};
+ el.innerHTML=(open.length?open.map(item).join(''):'<li class="none">No open problems. Anything the health check flags while you’re connected is saved here, with the readings and the likely cause.</li>')
+  +(fixed.length?`<li class="hfixed"><details><summary>Fixed (${fixed.length})</summary><ul class="hhl">${fixed.map(item).join('')}</ul></details></li>`:'');
+ $('hhcount').textContent=open.length?`${open.length} open`:'';$('hhclear').hidden=!H.length}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hfix],[data-hdel],#hhclear');if(!b)return;
+ if(b.dataset.hfix){const ev=H.find(x=>x.id===b.dataset.hfix);if(ev){ev.fixedAt=Date.now();toast('Marked fixed. If it comes back, the app will tell you.')}}
+ else if(b.dataset.hdel){if(hhAsk!==b.dataset.hdel){hhAsk=b.dataset.hdel;renderHH();return}H=H.filter(x=>x.id!==b.dataset.hdel);hhAsk=null}
+ else if(b.id==='hhclear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear everything';return}H=[];delete b.dataset.sure;b.textContent='Clear history'}
+ saveH();renderHH()});
+
+pinsUI();paint();dtcs();renderGarage();renderHH();pick('engine');go(location.hash.slice(1)||'truck',false);setInterval(tick,1000);
 }
 </script>
 </body>
